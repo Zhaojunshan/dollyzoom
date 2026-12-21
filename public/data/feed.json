@@ -1,5 +1,5 @@
 {
   "performancePath": "/data/performance.json",
   "demoPath": "/data/demo-performance.json",
-  "note": "Place a reviewed static JSON file at performancePath. There is no upload endpoint and no key here."
+  "note": "performancePath holds the published DEMO account snapshots. There is no upload endpoint and no key here."
 }

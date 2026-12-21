@@ -18,7 +18,7 @@ export default function TermsPage() {
       </p>
       <h2>What the service is</h2>
       <p>
-        The public pages can show a static JSON file after a person publishes it. The default file is unconnected and contains no performance. The position calculator and journal run in your browser. We do not accept order instructions and we do not connect to your trading account.
+        The public pages can show a static JSON file after a person publishes it. The published file currently holds two DEMO account snapshots. Those records are not verified live performance. The position calculator and journal run in your browser. We do not accept order instructions and we do not connect to your trading account.
       </p>
       <p>
         Planned analysis is not open. An illustrated price on the site cannot be purchased, and there is no checkout. See <Link href="/pricing/">pricing</Link>.
@@ -29,7 +29,7 @@ export default function TermsPage() {
       </p>
       <h2>Data and the sample</h2>
       <p>
-        The sample is fictional and exists so the interface can be seen. Treating the sample as a real result, or putting an account number, password, server, or open-position detail in a file, does not follow these terms. See{" "}
+        The sample is fictional and exists so the interface can be seen. Treating the sample or a DEMO snapshot as verified live performance does not follow these terms. A published file must not contain a password, server, session, ticket, or open-position detail. The DEMO display labels may include the account numbers the owner asked to show. See{" "}
         <Link href="/acceptable-use/">acceptable use</Link>.
       </p>
       <h2>Who may use it</h2>

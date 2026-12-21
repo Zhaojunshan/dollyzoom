@@ -4,7 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { journalToCsv, parseJournalText } from "../src/lib/journalImport.mjs";
-import { containsForbidden, parseFeed } from "../src/lib/performanceFeed.mjs";
+import { containsForbidden, parseFeed, parsePublished } from "../src/lib/performanceFeed.mjs";
 import { calculatePositionSize } from "../src/lib/positionSize.mjs";
 
 const context = {
@@ -170,9 +170,15 @@ test("public files and the exporter do not carry a live-trade payload", () => {
     assert.equal(containsForbidden(JSON.parse(text)), false);
     assert.equal(/password|login|openPositions|order_send/i.test(text), false);
   }
-  const production = parseFeed(JSON.parse(readFileSync(new URL("../public/data/performance.json", import.meta.url), "utf8")));
-  assert.equal(production.feed.source, "unconnected");
-  assert.equal(production.feed.account.class, "unknown");
+  const production = parsePublished(JSON.parse(readFileSync(new URL("../public/data/performance.json", import.meta.url), "utf8")));
+  assert.equal(production.ok, true);
+  assert.equal(production.kind, "set");
+  assert.equal(production.accounts.length, 2);
+  for (const feed of production.accounts) {
+    assert.equal(feed.source, "manual-static-export");
+    assert.equal(feed.account.class, "demo");
+    assert.equal(feed.account.verified, false);
+  }
 
   const poisoned = parseFeed({
     schemaVersion: "1",

@@ -7,7 +7,7 @@ import { MetricGrid } from "@/components/MetricGrid";
 import { SeriesChart } from "@/components/SeriesChart";
 import { TradeTable } from "@/components/TradeTable";
 import { formatAge, formatSignedMoney, formatTime } from "@/lib/format.mjs";
-import { buildViewModel, parseFeed } from "@/lib/performanceFeed.mjs";
+import { buildViewModel, parsePublished } from "@/lib/performanceFeed.mjs";
 import { browserPublicPath } from "@/lib/site";
 
 const DEMO_KEY = "tj.demo.v1";
@@ -47,7 +47,10 @@ const SOURCE: Record<string, string> = {
 export function OverviewApp() {
   const [mode, setMode] = useState<Mode>("pending");
   const [phase, setPhase] = useState<Phase>("loading");
-  const [model, setModel] = useState<ReturnType<typeof buildViewModel> | null>(null);
+  const [accounts, setAccounts] = useState<ReturnType<typeof buildViewModel>[]>([]);
+  const [accountIndex, setAccountIndex] = useState(0);
+  const [setNote, setSetNote] = useState<string | null>(null);
+  const model = accounts[accountIndex] ?? null;
 
   useEffect(() => {
     let cancel = false;
@@ -69,7 +72,8 @@ export function OverviewApp() {
       await Promise.resolve();
       if (cancel) return;
       setPhase("loading");
-      setModel(null);
+      setAccounts([]);
+      setSetNote(null);
       try {
         const feedResponse = await fetch(browserPublicPath("/data/feed.json"), { cache: "no-store" });
         if (!feedResponse.ok) throw new Error("feed");
@@ -78,17 +82,20 @@ export function OverviewApp() {
         if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) throw new Error("path");
         const dataResponse = await fetch(browserPublicPath(path), { cache: "no-store" });
         if (!dataResponse.ok) throw new Error("data");
-        const parsed = parseFeed(await dataResponse.json());
+        const parsed = parsePublished(await dataResponse.json());
         if (cancel) return;
         if (!parsed.ok) {
           setPhase(parsed.error === "sensitive" ? "sensitive" : parsed.error === "local-only" ? "local-only" : "invalid");
           return;
         }
-        if (mode === "demo" && parsed.feed.source !== "demo") {
+        if (mode === "demo" && (parsed.kind !== "single" || parsed.accounts[0]?.source !== "demo")) {
           setPhase("invalid");
           return;
         }
-        setModel(buildViewModel(parsed.feed, Date.now()));
+        const now = Date.now();
+        setAccounts(parsed.accounts.map((item) => buildViewModel(item, now)));
+        setAccountIndex(0);
+        setSetNote(parsed.note);
         setPhase("ready");
       } catch {
         if (!cancel) setPhase("error");
@@ -110,7 +117,7 @@ export function OverviewApp() {
         <div className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-sm leading-6 text-warning" role="status">
           <p className="font-semibold">Sample data DEMO</p>
           <p>
-            These figures are fictional and only show the interface. They are not your account and not a verified record. This mark stays until you close the sample. Closing it returns to the unconnected or published file and does not rewrite the sample as a real result.
+            These figures are fictional and only show the interface. They are not your account and not a verified record. This mark stays until you close the sample. Closing it returns to the published DEMO snapshots and does not rewrite the sample as a real result.
           </p>
         </div>
       ) : null}
@@ -141,7 +148,45 @@ export function OverviewApp() {
         </p>
       ) : null}
 
-      {phase === "ready" && model ? <Dashboard model={model} /> : null}
+      {phase === "ready" && model ? (
+        <>
+          {mode !== "demo" && model.accountClass === "demo" ? (
+            <div className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-sm leading-6 text-warning" role="status">
+              <p className="font-semibold">DEMO</p>
+              <p>
+                {model.label ?? "This account"} is a demo-account snapshot. It is not verified live performance, and it is not a live feed.
+                Times on this page are shown in {model.timezone ?? "an unknown time zone"}.
+              </p>
+              {setNote ? <p className="mt-1">{setNote}</p> : null}
+            </div>
+          ) : null}
+
+          {accounts.length > 1 ? (
+            <div className="rounded-2xl border border-card-border bg-card px-4 py-4" role="tablist" aria-label="Published DEMO accounts">
+              <p className="text-sm font-medium">Published DEMO accounts</p>
+              <p className="mt-1 text-sm leading-6 text-muted">
+                Switch accounts to read each closed-trade record, realized balance curve, and equity snapshots. Both records are DEMO and unverified.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {accounts.map((account, index) => (
+                  <button
+                    key={account.label ?? String(index)}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === accountIndex}
+                    className={index === accountIndex ? "btn btn-primary" : "btn btn-ghost"}
+                    onClick={() => setAccountIndex(index)}
+                  >
+                    {account.label ?? `Account ${index + 1}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <Dashboard key={model.label ?? model.asOf ?? "account"} model={model} />
+        </>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         {mode === "demo" ? (
@@ -175,7 +220,14 @@ function Dashboard({ model }: { model: NonNullable<ReturnType<typeof buildViewMo
       <section className="rounded-2xl border border-card-border bg-card px-4 py-4" aria-label="Connection status">
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <StatusItem label="Data" value={SOURCE[model.source] ?? model.source} />
-          <StatusItem label="Account" value={ACCOUNT[model.accountClass] ?? "Account type unknown"} />
+          <StatusItem
+            label="Account"
+            value={
+              model.accountClass === "demo"
+                ? `DEMO · ${ACCOUNT.demo}`
+                : (ACCOUNT[model.accountClass] ?? "Account type unknown")
+            }
+          />
           <StatusItem label="As of" value={model.asOf ? formatTime(model.asOf, model.timezone) : "Unknown"} />
           <StatusItem label="Currency" value={model.currency ?? "Unknown"} />
           <StatusItem label="Time zone" value={model.timezone ?? "Unknown"} />
@@ -207,7 +259,7 @@ function Dashboard({ model }: { model: NonNullable<ReturnType<typeof buildViewMo
         <div className="xl:col-span-3">
           <SeriesChart
             title="Balance and equity"
-            description="The blue line is realized balance, and only if the file includes a starting balance. The gold line appears only when equity snapshots are supplied. Without snapshots there is no equity line, and a balance drop is not called equity drawdown."
+            description="The blue line is realized balance, and only if the file includes a starting balance. Gold marks are the supplied equity snapshots. The path between snapshots is unknown, and no equity is drawn between those readings. Without snapshots there is no equity series, and a balance drop is not called equity drawdown."
             currency={model.currency}
             timeZone={model.timezone}
             empty={

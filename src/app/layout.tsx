@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "A public closed-trade journal and free browser tools. Unconnected until you publish a file. No signals, copy trading, or profit promises.",
+    "A public closed-trade journal and free browser tools. Published DEMO snapshots are unverified. No signals, copy trading, or profit promises.",
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
   openGraph: {

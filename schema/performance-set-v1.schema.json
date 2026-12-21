@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dollyzoom.top/schema/performance-set-v1.schema.json",
+  "title": "Trade Journal public performance account set v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "accounts"],
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "source": { "enum": ["manual-static-export", "demo"] },
+    "kind": { "const": "account-set" },
+    "localOnly": { "const": false },
+    "note": { "type": ["string", "null"], "maxLength": 400 },
+    "accounts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "performance-v1.schema.json" }
+    }
+  }
+}

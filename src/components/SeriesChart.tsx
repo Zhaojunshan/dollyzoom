@@ -81,8 +81,21 @@ export function SeriesChart({
           const area = `${pad.left},${baseline} ${line} ${xOf(item.points[item.points.length - 1].time)},${baseline}`;
           return (
             <g key={item.id}>
-              <polygon points={area} fill={item.color} opacity="0.14" />
-              <polyline points={line} fill="none" stroke={item.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+              {item.id === "equity" ? null : <polygon points={area} fill={item.color} opacity="0.14" />}
+              {item.id === "equity" ? null : (
+                <polyline points={line} fill="none" stroke={item.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+              )}
+              {item.id === "equity"
+                ? item.points.map((point) => (
+                    <circle
+                      key={`${point.time}-${point.value}`}
+                      cx={xOf(point.time)}
+                      cy={yOf(point.value)}
+                      r="3.2"
+                      fill={item.color}
+                    />
+                  ))
+                : null}
             </g>
           );
         })}
