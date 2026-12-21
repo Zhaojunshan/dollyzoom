@@ -16,7 +16,7 @@ export default function Mt5JournalGuidePage() {
     <GuideArticle kicker="MT5 JOURNAL" title="The journal keeps finished round turns">
       <p>
         One MT5 deal is a single open, close, or balance change. The public page and the local journal use a round turn that is fully flat.{" "}
-        <Link href="/#records">View closed trades</Link> stays unconnected until a file is published.
+        <Link href="/#records">View closed trades</Link> currently shows the published DEMO snapshots.
       </p>
       <h2>What counts as closed</h2>
       <ul>

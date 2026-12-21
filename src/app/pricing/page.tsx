@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const rows = [
-  ["Closed-trade overview, filters, and curves", "Free. Unknown until a file is published.", "Stays free"],
+  ["Closed-trade overview, filters, and curves", "Free. Shows the published DEMO snapshots.", "Stays free"],
   ["Position calculator with your own ticks", "Free and working now", "Stays free"],
   ["Local journal, symbol and month splits, fee drag, CSV", "Free. Stays in the browser.", "Stays free"],
   ["Comparison across several periods", "Not built", "Planned. Not available now."],

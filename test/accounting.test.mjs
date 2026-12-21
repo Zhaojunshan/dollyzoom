@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { aggregateDeals } from "../src/lib/deals.mjs";
-import { buildViewModel, parseFeed, tradeNet } from "../src/lib/performanceFeed.mjs";
+import { buildViewModel, parseFeed, parsePublished, tradeNet } from "../src/lib/performanceFeed.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("../fixtures/partial-closes.json", import.meta.url), "utf8"));
 
@@ -190,17 +190,43 @@ test("a published empty history is not the same as an unconnected file", () => {
   assert.equal(empty.wins, 0);
 
   const production = JSON.parse(readFileSync(new URL("../public/data/performance.json", import.meta.url), "utf8"));
-  const parsed = parseFeed(production);
+  const parsed = parsePublished(production);
   assert.equal(parsed.ok, true);
-  const view = buildViewModel(parsed.feed, Date.parse("2026-11-24T00:00:00Z"));
-  assert.equal(view.status, "unconnected");
-  assert.equal(view.tradeCount, null);
-  assert.equal(view.netPnl, null);
-  assert.equal(view.winRate, null);
-  assert.equal(view.pointBalance, null);
-  assert.equal(view.pointEquity, null);
-  assert.equal(view.cashflowNet, null);
-  assert.equal(view.freshness.kind, "unconnected");
+  assert.equal(parsed.kind, "set");
+  assert.equal(parsed.accounts.length, 2);
+  assert.deepEqual(
+    parsed.accounts.map((feed) => feed.account.label),
+    ["Demo 60171469", "Demo 60071404"],
+  );
+
+  const first = buildViewModel(parsed.accounts[0], Date.parse("2026-12-21T16:30:00Z"));
+  assert.equal(first.status, "ready");
+  assert.equal(first.accountClass, "demo");
+  assert.equal(first.verified, false);
+  assert.equal(first.timezone, "UTC");
+  assert.equal(first.tradeCount, 197);
+  assert.equal(first.netPnl, 335.41);
+  assert.equal(first.reconstructedBalance, 10335.41);
+  assert.equal(first.pointBalance, 10335.41);
+  assert.equal(first.pointEquity, 10335.41);
+  assert.equal(first.balanceMismatch, null);
+  assert.equal(first.equitySeries.points.length, 47);
+  assert.equal(first.balanceSeries.available, true);
+
+  const second = buildViewModel(parsed.accounts[1], Date.parse("2026-12-21T16:30:00Z"));
+  assert.equal(second.status, "ready");
+  assert.equal(second.accountClass, "demo");
+  assert.equal(second.verified, false);
+  assert.equal(second.timezone, "UTC");
+  assert.equal(second.tradeCount, 502);
+  assert.equal(second.netPnl, -14282.27);
+  assert.equal(second.reconstructedBalance, 85717.73);
+  assert.equal(second.pointBalance, 85714.68);
+  assert.equal(second.pointEquity, 85446.89);
+  assert.equal(second.balanceMismatch, -3.05);
+  assert.equal(second.equitySeries.points.length, 153);
+  assert.match(second.equitySnapshotsNote, /3\.05 USD/);
+  assert.equal(second.warnings.some((item) => item.code === "still-open" && item.count === 1), true);
 });
 
 test("stale means an old static file, not a delayed quote", () => {
@@ -208,6 +234,30 @@ test("stale means an old static file, not a delayed quote", () => {
   const view = buildViewModel(parsed.feed, Date.parse("2026-11-24T00:00:00Z"));
   assert.equal(view.freshness.kind, "stale");
   assert.equal(JSON.stringify(view.freshness).includes("delay"), false);
+});
+
+test("a published account set rejects local-only and keeps nested snapshots intact", () => {
+  const production = JSON.parse(readFileSync(new URL("../public/data/performance.json", import.meta.url), "utf8"));
+  const parsed = parsePublished(production);
+  assert.equal(parsed.ok, true);
+  assert.equal(production.localOnly, undefined);
+  assert.equal(parsed.accounts[0].closedTrades[0].id, "closed-1");
+  assert.equal(parsed.accounts[0].closedTrades.at(-1).id, "closed-197");
+  assert.equal(parsed.accounts[1].closedTrades[0].id, "closed-1");
+  assert.equal(parsed.accounts[1].closedTrades.at(-1).id, "closed-502");
+  assert.equal(parsed.accounts[0].equitySnapshots[0].time, "2026-12-11T16:31:07Z");
+  assert.equal(parsed.accounts[1].equitySnapshots[0].time, "2026-11-09T02:04:42Z");
+
+  const localOnly = parsePublished({ ...production, localOnly: true });
+  assert.equal(localOnly.ok, false);
+  assert.equal(localOnly.error, "local-only");
+
+  const nestedLocal = parsePublished({
+    ...production,
+    accounts: [{ ...production.accounts[0], localOnly: true }, production.accounts[1]],
+  });
+  assert.equal(nestedLocal.ok, false);
+  assert.equal(nestedLocal.error, "local-only");
 });
 
 test("demo snapshot stays labelled and does not claim verification", () => {

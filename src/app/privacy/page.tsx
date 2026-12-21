@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <p>This note applies to {SITE_URL}.</p>
       <h2>The public static file</h2>
       <p>
-        The overview reads performance.json on the site. That file is placed there by hand. It is not a live account connection. It should contain closed-trade statistics, any point balance or equity you chose to include, plus currency, time zone, and an as-of time. It should not contain an account number, password, server, session, or open-position detail.
+        The overview reads performance.json on the site. That file is placed there by hand. It is not a live account connection. It contains closed-trade statistics, point balance or equity readings, currency, time zone, and an as-of time for the published DEMO snapshots. The labels Demo 60171469 and Demo 60071404 are the display names requested for those demo accounts. The file does not contain a password, server, session, ticket, or open-position detail.
       </p>
       <h2>What this website does not collect</h2>
       <p>There is no signup, no mailing list, and no contact form. The position calculator and a journal import do not send the file to a server we operate. The pages do not contain a payment key or a personal email address.</p>

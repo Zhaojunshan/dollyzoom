@@ -10,7 +10,7 @@ import { SITE_NAME } from "@/lib/site";
 export const metadata: Metadata = {
   title: `${SITE_NAME} — closed-trade record`,
   description:
-    "See closed-trade results and risk, not signals. The public file starts unconnected. Position sizing is free. The sample view is opt-in and stays labeled DEMO.",
+    "See closed-trade results and risk, not signals. The public board shows two DEMO account snapshots. Position sizing is free. The fictional sample stays opt-in and labeled DEMO.",
   keywords: ["closed trade journal", "MT5 trade journal", "position size calculator", "drawdown", "commission and swap"],
   alternates: { canonical: "/" },
 };
@@ -47,7 +47,7 @@ export default function HomePage() {
               Read the closed book. See the risk.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-              {SITE_NAME} keeps a closed-trade record: count, fees, drawdown, and balance, each named for what it actually is. It does not stream quotes, call entries, or promise a profit. Until you publish a file, the board stays unconnected.
+              {SITE_NAME} keeps a closed-trade record: count, fees, drawdown, and balance, each named for what it actually is. It does not stream quotes, call entries, or promise a profit. The published board currently shows two DEMO account snapshots. Switch between Demo 60171469 and Demo 60071404 to read each closed-trade record and capital curve. Both are unverified demo records, not live performance.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <a href="#records" className="btn btn-primary">
@@ -88,7 +88,7 @@ export default function HomePage() {
       <div id="records" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6">
         <noscript>
           <p className="mb-4 rounded-xl border border-card-border bg-card px-4 py-4 text-sm leading-6">
-            JavaScript is required to read the static data file. While it is unconnected, the page does not show performance figures.
+            JavaScript is required to read the static data file. The published records are DEMO snapshots, not a live feed.
           </p>
         </noscript>
         <OverviewApp />

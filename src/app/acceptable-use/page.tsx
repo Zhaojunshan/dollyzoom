@@ -18,7 +18,7 @@ export default function AcceptableUsePage() {
       <h2>Use it this way</h2>
       <ul>
         <li>Treat the public page as a self-reported, unchecked closed-trade record.</li>
-        <li>Publish only records you have the right to publish, with account identifiers and open positions removed.</li>
+        <li>Publish only records you have the right to publish. Keep passwords, servers, sessions, tickets, and open positions off the public file. The current DEMO labels include the account numbers the owner asked to display.</li>
         <li>Treat the position calculator as arithmetic. The contract terms are the ones in your broker’s specification.</li>
       </ul>
       <h2>Do not use it this way</h2>

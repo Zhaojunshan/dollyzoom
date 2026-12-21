@@ -4,7 +4,7 @@ The public website is in English. `https://dollyzoom.top/` shows closed-trade re
 
 公开页面是英文。下面的操作说明仍用中文。
 
-生产环境默认读取 `public/data/performance.json`。这份文件的 `source` 是 `unconnected`：账户类型、余额、权益、胜率和曲线都是未知，不会用 0 或虚构曲线冒充。示例数据在 `public/data/demo-performance.json`，只有访客主动打开后才显示，并一直标着 **示例数据 DEMO**。
+生产环境默认读取 `public/data/performance.json`。这份文件现在是两个 DEMO 账户的静态快照：`Demo 60171469` 和 `Demo 60071404`。访客可以在概览页切换账户，查看各自的已平仓记录、已实现余额曲线和权益快照。两份记录都标明 DEMO，不是已验证的实盘战绩。示例数据仍在 `public/data/demo-performance.json`，只有访客主动打开后才显示，并一直标着 **示例数据 DEMO**。
 
 记录是自行申报的，本站不核验，也不能把模拟账户说成已验证的实盘战绩。
 
@@ -61,14 +61,14 @@ npm run preview
 
 公开 JSON 里禁止出现密码、登录号、服务器、会话、未平仓 `positions` 和原始 `deals`。解析器遇到这些字段会拒绝整份文件。导出脚本写出的文件带 `localOnly: true`，站点也会拒绝，直到你审阅后删掉这个字段。
 
-Schema 在 `schema/performance-v1.schema.json`。夹具在 `fixtures/partial-closes.json`。
+单账户 Schema 在 `schema/performance-v1.schema.json`。多账户包装在 `schema/performance-set-v1.schema.json`。夹具在 `fixtures/partial-closes.json`。
 
 ## 手动发布一份真实快照
 
 1. 在已经登录的 MT5 终端所在的电脑上运行下面的导出。不要把密码、登录号或服务器名放进命令行。这个脚本不会替你下单，也不会上传。
 2. 打开生成的 `mt5-export.local.json`，确认没有账号、服务器和未平仓。确认 `account.class` 与终端一致，`verified` 仍是 `false`。
 3. 成交历史不能还原权益曲线，所以 `equitySnapshots` 是空的。只有你自己另外记录了权益时点，才可以按 schema 加进去。期初余额也不会被猜出来；知道的话用 `--starting-balance` 和 `--starting-balance-time` 一起传入。
-4. 确认可以公开后，删掉 `localOnly`，把文件保存为 `public/data/performance.json`，`source` 保持 `manual-static-export`。
+4. 确认可以公开后，删掉 `localOnly`。单账户可以保存为 `public/data/performance.json`。多个账户放进 `accounts` 数组，外层 `kind` 为 `account-set`。每个账户对象的成交、余额和快照保持原样，`source` 保持 `manual-static-export`。
 5. 再跑 `npm test` 和 `npm run build`，然后按你自己的流程合并并发布 Pages。
 
 当前没有认证过的上传接口。不要做公开的、不鉴权的写入端点，也不要把密钥放进前端。以后如果要做上传，至少需要：只有持有人能用的身份、服务端校验 schema、去掉敏感字段、拒绝未平仓，以及一次明确的“可以公开”确认。在那之前，唯一的发布方式就是上面的人工复制。
@@ -111,12 +111,12 @@ python3 scripts/mt5_closed_export.py --aggregate-fixture fixtures/partial-closes
 npm test
 ```
 
-覆盖：出入金不进盈亏、费用进净盈亏、部分平仓未平完则排除、平完后合并、无效导入、敏感字段不回显、计算器向下取整、默认未连接、权益回撤不从成交编造、Python 与 JavaScript 聚合一致，以及导出文件不带登录号。`server/` 里原有的测试仍会一起跑。
+覆盖：出入金不进盈亏、费用进净盈亏、部分平仓未平完则排除、平完后合并、无效导入、敏感字段不回显、计算器向下取整、公开 DEMO 账户快照可切换、权益回撤不从成交编造、Python 与 JavaScript 聚合一致，以及导出文件不带登录号。`server/` 里原有的测试仍会一起跑。
 
 ## 还没做、也不要假装已经做了
 
-- 没有你的真实 MT5 数据。发布前概览就是未连接。
-- 没有权益历史，除非你自己提供快照。
+- 公开页上的两份记录是 DEMO 账户快照，不是已验证的实盘战绩。
+- 权益历史只来自文件里提供的快照。快照之间的路径未知，页面不会补点。
 - 没有支付。`$9/月` 只是计划中的示意价格，订阅尚未开放，本站没有结账。
 - 没有登录、通讯订阅或留言表单。
 - 本页不能下单，也不能读取环境里的实时账户。

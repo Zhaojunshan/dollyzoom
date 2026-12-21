@@ -259,6 +259,43 @@ function parseWarnings(list) {
 }
 
 /**
+ * Public file parser. A single-account snapshot still uses parseFeed.
+ * A published set wraps those snapshots so a visitor can switch accounts.
+ * Nested trades and snapshots are not rewritten.
+ *
+ * @param {unknown} input
+ * @returns {{ ok: false, error: "invalid" | "sensitive" | "local-only" } | { ok: true, kind: "single" | "set", accounts: PerformanceFeed[], note: string | null }}
+ */
+export function parsePublished(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return invalid();
+  if (containsForbidden(input)) return { ok: false, error: "sensitive" };
+  if (input.localOnly === true) return { ok: false, error: "local-only" };
+
+  if (Array.isArray(input.accounts)) {
+    if (input.schemaVersion !== "1") return invalid();
+    if (input.kind != null && input.kind !== "account-set") return invalid();
+    if (input.source != null && !SOURCES.has(input.source)) return invalid();
+    if (input.accounts.length < 1 || input.accounts.length > 20) return invalid();
+    const accounts = [];
+    for (const item of input.accounts) {
+      const parsed = parseFeed(item);
+      if (!parsed.ok) return parsed;
+      accounts.push(parsed.feed);
+    }
+    return {
+      ok: true,
+      kind: "set",
+      accounts,
+      note: typeof input.note === "string" ? input.note : null,
+    };
+  }
+
+  const parsed = parseFeed(input);
+  if (!parsed.ok) return parsed;
+  return { ok: true, kind: "single", accounts: [parsed.feed], note: null };
+}
+
+/**
  * @param {unknown} input
  * @returns {{ ok: false, error: "invalid" | "sensitive" | "local-only" } | { ok: true, feed: PerformanceFeed }}
  */
