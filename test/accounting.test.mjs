@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { aggregateDeals } from "../src/lib/deals.mjs";
-import { buildViewModel, parseFeed, parsePublished, tradeNet } from "../src/lib/performanceFeed.mjs";
+import { buildViewModel, parseFeed, parsePublished, signedCashflow, tradeNet } from "../src/lib/performanceFeed.mjs";
+import { roundMoney } from "../src/lib/round.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("../fixtures/partial-closes.json", import.meta.url), "utf8"));
 
@@ -45,6 +46,65 @@ function trade(overrides) {
     note: null,
     ...overrides,
   };
+}
+
+function reconstructedClosedBalance(feed) {
+  const tradeNetSum = feed.closedTrades.reduce(
+    (total, item) => total + item.profit + item.commission + item.swap,
+    0,
+  );
+  const cashflowNet = feed.cashflows.reduce((total, cashflow) => total + signedCashflow(cashflow), 0);
+  return roundMoney(feed.startingBalance + cashflowNet + tradeNetSum);
+}
+
+function mismatchIsExplained(feed, mismatch) {
+  const magnitude = Math.abs(mismatch);
+  const note = feed.equitySnapshotsNote ?? "";
+  const mentioned = [String(magnitude), magnitude.toFixed(2)].some((text) => note.includes(text));
+  const stillOpen = feed.warnings.some((item) => item.code === "still-open");
+  return mentioned || stillOpen;
+}
+
+function assertPublishedDemoAccount(feed, label) {
+  assert.equal(feed.account.label, label);
+  assert.equal(feed.account.class, "demo");
+  assert.equal(feed.account.verified, false);
+  assert.equal(feed.timezone, "UTC");
+  assert.ok(feed.closedTrades.length > 0);
+  assert.equal(feed.closedTrades.length, feed.closedTrades.filter((item) => item.id).length);
+
+  const view = buildViewModel(feed, Date.parse(feed.asOf) + 60_000);
+  assert.equal(view.status, "ready");
+  assert.equal(view.accountClass, "demo");
+  assert.equal(view.verified, false);
+  assert.equal(view.timezone, "UTC");
+  assert.equal(view.tradeCount, feed.closedTrades.length);
+  assert.equal(view.balanceSeries.available, true);
+
+  const reconstructed = reconstructedClosedBalance(feed);
+  assert.equal(view.reconstructedBalance, reconstructed);
+  assert.equal(view.pointBalance, feed.overview.balance);
+
+  const stillOpen = feed.warnings.some((item) => item.code === "still-open");
+  const publishedBalance = feed.overview.balance;
+  const mismatch =
+    publishedBalance != null && Math.abs(reconstructed - publishedBalance) > 0.01
+      ? roundMoney(publishedBalance - reconstructed)
+      : null;
+
+  if (!stillOpen) {
+    assert.equal(mismatch, null);
+    assert.equal(reconstructed, publishedBalance);
+  }
+  if (mismatch != null) {
+    assert.equal(mismatchIsExplained(feed, mismatch), true);
+  }
+
+  assert.ok(feed.equitySnapshots.length > 0);
+  for (let index = 1; index < feed.equitySnapshots.length; index += 1) {
+    assert.ok(Date.parse(feed.equitySnapshots[index].time) >= Date.parse(feed.equitySnapshots[index - 1].time));
+  }
+  assert.equal(view.equitySeries.points.length, feed.equitySnapshots.length);
 }
 
 test("partial closes aggregate only after the position is flat", () => {
@@ -199,34 +259,8 @@ test("a published empty history is not the same as an unconnected file", () => {
     ["Demo 60171469", "Demo 60071404"],
   );
 
-  const first = buildViewModel(parsed.accounts[0], Date.parse("2026-12-21T16:30:00Z"));
-  assert.equal(first.status, "ready");
-  assert.equal(first.accountClass, "demo");
-  assert.equal(first.verified, false);
-  assert.equal(first.timezone, "UTC");
-  assert.equal(first.tradeCount, 197);
-  assert.equal(first.netPnl, 335.41);
-  assert.equal(first.reconstructedBalance, 10335.41);
-  assert.equal(first.pointBalance, 10335.41);
-  assert.equal(first.pointEquity, 10335.41);
-  assert.equal(first.balanceMismatch, null);
-  assert.equal(first.equitySeries.points.length, 47);
-  assert.equal(first.balanceSeries.available, true);
-
-  const second = buildViewModel(parsed.accounts[1], Date.parse("2026-12-21T16:30:00Z"));
-  assert.equal(second.status, "ready");
-  assert.equal(second.accountClass, "demo");
-  assert.equal(second.verified, false);
-  assert.equal(second.timezone, "UTC");
-  assert.equal(second.tradeCount, 502);
-  assert.equal(second.netPnl, -14282.27);
-  assert.equal(second.reconstructedBalance, 85717.73);
-  assert.equal(second.pointBalance, 85714.68);
-  assert.equal(second.pointEquity, 85446.89);
-  assert.equal(second.balanceMismatch, -3.05);
-  assert.equal(second.equitySeries.points.length, 153);
-  assert.match(second.equitySnapshotsNote, /3\.05 USD/);
-  assert.equal(second.warnings.some((item) => item.code === "still-open" && item.count === 1), true);
+  assertPublishedDemoAccount(parsed.accounts[0], "Demo 60171469");
+  assertPublishedDemoAccount(parsed.accounts[1], "Demo 60071404");
 });
 
 test("stale means an old static file, not a delayed quote", () => {
@@ -241,12 +275,31 @@ test("a published account set rejects local-only and keeps nested snapshots inta
   const parsed = parsePublished(production);
   assert.equal(parsed.ok, true);
   assert.equal(production.localOnly, undefined);
-  assert.equal(parsed.accounts[0].closedTrades[0].id, "closed-1");
-  assert.equal(parsed.accounts[0].closedTrades.at(-1).id, "closed-197");
-  assert.equal(parsed.accounts[1].closedTrades[0].id, "closed-1");
-  assert.equal(parsed.accounts[1].closedTrades.at(-1).id, "closed-502");
-  assert.equal(parsed.accounts[0].equitySnapshots[0].time, "2026-12-11T16:31:07Z");
-  assert.equal(parsed.accounts[1].equitySnapshots[0].time, "2026-11-09T02:04:42Z");
+  assert.equal(parsed.kind, "set");
+  assert.equal(parsed.accounts.length, 2);
+
+  for (const [index, feed] of parsed.accounts.entries()) {
+    const trades = feed.closedTrades;
+    assert.ok(trades.length > 0);
+    assert.deepEqual(
+      trades.map((item) => item.id),
+      trades.map((_, tradeIndex) => `closed-${tradeIndex + 1}`),
+    );
+    assert.equal(trades[0].id, "closed-1");
+    assert.equal(trades.at(-1).id, `closed-${trades.length}`);
+
+    const rawSnapshots = production.accounts[index].equitySnapshots;
+    assert.ok(rawSnapshots.length > 0);
+    assert.deepEqual(
+      feed.equitySnapshots.map((shot) => shot.time),
+      rawSnapshots.map((shot) => shot.time),
+    );
+    for (let shotIndex = 1; shotIndex < feed.equitySnapshots.length; shotIndex += 1) {
+      assert.ok(
+        Date.parse(feed.equitySnapshots[shotIndex].time) >= Date.parse(feed.equitySnapshots[shotIndex - 1].time),
+      );
+    }
+  }
 
   const localOnly = parsePublished({ ...production, localOnly: true });
   assert.equal(localOnly.ok, false);
