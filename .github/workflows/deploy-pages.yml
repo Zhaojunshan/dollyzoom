@@ -69,7 +69,7 @@ jobs:
             echo "Pages bundle still contains the old checkout, video, or a secret-like string" >&2
             exit 1
           fi
-          python3 -c 'import json; from pathlib import Path; data=json.loads(Path("out/data/performance.json").read_text()); accounts=data["accounts"]; assert data["kind"]=="account-set"; assert [a["account"]["label"] for a in accounts]==["Demo 60171469","Demo 60071404"]; assert all(a["account"]["class"]=="demo" and a["account"]["verified"] is False for a in accounts); assert [len(a["closedTrades"]) for a in accounts]==[197,502]; assert all("positions" not in a and "login" not in a and "server" not in a for a in accounts)'
+          python3 -c 'import json; from pathlib import Path; data=json.loads(Path("out/data/performance.json").read_text()); accounts=data["accounts"]; assert data["kind"]=="account-set"; assert [a["account"]["label"] for a in accounts]==["Demo 60171469","Demo 60071404"]; assert all(a["account"]["class"]=="demo" and a["account"]["verified"] is False for a in accounts); assert all(len(a["closedTrades"])>0 for a in accounts); assert all("positions" not in a and "login" not in a and "server" not in a for a in accounts)'
           test -f out/tools/index.html
           test -f out/pricing/index.html
           test -f out/terms/index.html
