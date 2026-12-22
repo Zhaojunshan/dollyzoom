@@ -7,7 +7,7 @@
     {
       "schemaVersion": "1",
       "source": "manual-static-export",
-      "asOf": "2026-12-21T16:27:20Z",
+      "asOf": "2026-12-22T23:45:03Z",
       "timezone": "UTC",
       "currency": "USD",
       "account": {
@@ -22,10 +22,10 @@
       "startingBalance": 10000.0,
       "startingBalanceTime": "2026-11-19T15:18:22Z",
       "overview": {
-        "balance": 10335.41,
-        "equity": 10335.41,
-        "balanceAsOf": "2026-12-21T16:27:20Z",
-        "equityAsOf": "2026-12-21T16:27:20Z"
+        "balance": 10376.54,
+        "equity": 10376.54,
+        "balanceAsOf": "2026-12-22T23:45:03Z",
+        "equityAsOf": "2026-12-22T23:45:03Z"
       },
       "equitySnapshots": [
         {
@@ -262,9 +262,44 @@
           "time": "2026-12-21T16:27:20Z",
           "equity": 10335.41,
           "balance": 10335.41
+        },
+        {
+          "time": "2026-12-21T22:08:40Z",
+          "equity": 10131.41,
+          "balance": 10131.41
+        },
+        {
+          "time": "2026-12-21T23:40:18Z",
+          "equity": 10131.41,
+          "balance": 10131.41
+        },
+        {
+          "time": "2026-12-22T04:15:17Z",
+          "equity": 9929.49,
+          "balance": 9929.49
+        },
+        {
+          "time": "2026-12-22T10:17:02Z",
+          "equity": 10367.54,
+          "balance": 10367.54
+        },
+        {
+          "time": "2026-12-22T16:12:32Z",
+          "equity": 10372.24,
+          "balance": 10372.24
+        },
+        {
+          "time": "2026-12-22T22:16:51Z",
+          "equity": 10376.54,
+          "balance": 10376.54
+        },
+        {
+          "time": "2026-12-22T23:45:03Z",
+          "equity": 10376.54,
+          "balance": 10376.54
         }
       ],
-      "equitySnapshotsNote": "Equity points are sparse recorded account readings, about every 6 hours from 2026-12-12 to 2026-12-22 Asia/Shanghai, plus the export reading. Earlier mark-to-market equity was not recorded. The continuous curve on this page is realized balance from closed trades, not historical equity.",
+      "equitySnapshotsNote": "Equity points are sparse recorded account readings, about every 6 hours from 2026-12-12 to 2026-12-23 Asia/Shanghai, plus the export reading. Earlier mark-to-market equity was not recorded. The continuous curve on this page is realized balance from closed trades, not historical equity.",
       "cashflows": [],
       "closedTrades": [
         {
@@ -3221,6 +3256,96 @@
           "partialCloses": 1,
           "note": null,
           "id": "closed-197"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "sell",
+          "volume": 1.7,
+          "openTime": "2026-12-21T19:09:14Z",
+          "closeTime": "2026-12-21T19:10:37Z",
+          "openPrice": 3619.41,
+          "closePrice": 3620.56,
+          "profit": -195.5,
+          "commission": -8.5,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-198"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.32,
+          "openTime": "2026-12-22T00:36:22Z",
+          "closeTime": "2026-12-22T01:00:04Z",
+          "openPrice": 3618.28,
+          "closePrice": 3612.02,
+          "profit": -200.32,
+          "commission": -1.6,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-199"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.65,
+          "openTime": "2026-12-22T07:25:16Z",
+          "closeTime": "2026-12-22T07:38:54Z",
+          "openPrice": 3597.47,
+          "closePrice": 3597.62,
+          "profit": 9.75,
+          "commission": -3.25,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-200"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "sell",
+          "volume": 0.63,
+          "openTime": "2026-12-22T09:05:00Z",
+          "closeTime": "2026-12-22T09:31:23Z",
+          "openPrice": 3599.96,
+          "closePrice": 3593.06,
+          "profit": 434.7,
+          "commission": -3.15,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-201"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.47,
+          "openTime": "2026-12-22T13:15:01Z",
+          "closeTime": "2026-12-22T13:33:39Z",
+          "openPrice": 3575.21,
+          "closePrice": 3575.36,
+          "profit": 7.05,
+          "commission": -2.35,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-202"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "sell",
+          "volume": 0.43,
+          "openTime": "2026-12-22T18:23:02Z",
+          "closeTime": "2026-12-22T18:30:01Z",
+          "openPrice": 3590.44,
+          "closePrice": 3590.29,
+          "profit": 6.45,
+          "commission": -2.15,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-203"
         }
       ],
       "warnings": [],
@@ -3233,7 +3358,7 @@
     {
       "schemaVersion": "1",
       "source": "manual-static-export",
-      "asOf": "2026-12-21T16:27:19Z",
+      "asOf": "2026-12-22T23:45:04Z",
       "timezone": "UTC",
       "currency": "USD",
       "account": {
@@ -3248,10 +3373,10 @@
       "startingBalance": 100000.0,
       "startingBalanceTime": "2026-03-31T04:18:14Z",
       "overview": {
-        "balance": 85714.68,
-        "equity": 85446.89,
-        "balanceAsOf": "2026-12-21T16:27:19Z",
-        "equityAsOf": "2026-12-21T16:27:19Z"
+        "balance": 85496.57,
+        "equity": 85496.57,
+        "balanceAsOf": "2026-12-22T23:45:04Z",
+        "equityAsOf": "2026-12-22T23:45:04Z"
       },
       "equitySnapshots": [
         {
@@ -4018,9 +4143,49 @@
           "time": "2026-12-21T14:18:41Z",
           "equity": 85717.73,
           "balance": 85717.73
+        },
+        {
+          "time": "2026-12-21T22:12:40Z",
+          "equity": 84023.68,
+          "balance": 84023.68
+        },
+        {
+          "time": "2026-12-21T23:40:19Z",
+          "equity": 84023.68,
+          "balance": 84023.68
+        },
+        {
+          "time": "2026-12-22T02:11:31Z",
+          "equity": 84205.62,
+          "balance": 84068.73
+        },
+        {
+          "time": "2026-12-22T06:19:55Z",
+          "equity": 83491.09,
+          "balance": 84088.83
+        },
+        {
+          "time": "2026-12-22T10:12:59Z",
+          "equity": 82445.44,
+          "balance": 82445.44
+        },
+        {
+          "time": "2026-12-22T14:16:59Z",
+          "equity": 82900.6,
+          "balance": 82451.64
+        },
+        {
+          "time": "2026-12-22T22:16:14Z",
+          "equity": 84803.35,
+          "balance": 84269.75
+        },
+        {
+          "time": "2026-12-22T23:45:04Z",
+          "equity": 85496.57,
+          "balance": 85496.57
         }
       ],
-      "equitySnapshotsNote": "Equity points are recorded account readings from 2026-11-09 to 2026-12-21 Asia/Shanghai. The path between snapshots is unknown. The continuous balance curve is realized balance from closed trades. At export, balance was 3.05 USD below closed-trade reconstruction because opening commission on a still-open position was already deducted; that open position is not published.",
+      "equitySnapshotsNote": "Equity points are recorded account readings from 2026-11-09 to 2026-12-23 Asia/Shanghai, plus the export reading. The path between snapshots is unknown. The continuous balance curve is realized balance from closed trades. At export, balance matched the closed-trade reconstruction.",
       "cashflows": [],
       "closedTrades": [
         {
@@ -11552,14 +11717,219 @@
           "partialCloses": 1,
           "note": null,
           "id": "closed-502"
-        }
-      ],
-      "warnings": [
+        },
         {
-          "code": "still-open",
-          "count": 1
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.61,
+          "openTime": "2026-12-21T16:15:02Z",
+          "closeTime": "2026-12-21T18:08:17Z",
+          "openPrice": 3630.32,
+          "closePrice": 3616.54,
+          "profit": -840.58,
+          "commission": -3.05,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-503"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 1.99,
+          "openTime": "2026-12-21T19:50:01Z",
+          "closeTime": "2026-12-21T20:02:59Z",
+          "openPrice": 3619.72,
+          "closePrice": 3615.39,
+          "profit": -861.67,
+          "commission": -9.95,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-504"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 2.12,
+          "openTime": "2026-12-21T20:40:01Z",
+          "closeTime": "2026-12-21T20:44:47Z",
+          "openPrice": 3616.07,
+          "closePrice": 3616.22,
+          "profit": 31.8,
+          "commission": -10.6,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-505"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 3.68,
+          "openTime": "2026-12-22T00:15:03Z",
+          "closeTime": "2026-12-22T00:25:03Z",
+          "openPrice": 3623.22,
+          "closePrice": 3623.37,
+          "profit": 55.2,
+          "commission": -18.4,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-506"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "sell",
+          "volume": 1.41,
+          "openTime": "2026-12-22T01:55:02Z",
+          "closeTime": "2026-12-22T02:00:56Z",
+          "openPrice": 3614.66,
+          "closePrice": 3614.51,
+          "profit": 21.15,
+          "commission": -7.05,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-507"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 1.17,
+          "openTime": "2026-12-22T02:00:00Z",
+          "closeTime": "2026-12-22T02:15:25Z",
+          "openPrice": 3612.84,
+          "closePrice": 3612.99,
+          "profit": 17.55,
+          "commission": -5.85,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-508"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.86,
+          "openTime": "2026-12-22T05:15:01Z",
+          "closeTime": "2026-12-22T05:30:27Z",
+          "openPrice": 3603.86,
+          "closePrice": 3604.01,
+          "profit": 12.9,
+          "commission": -4.3,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-509"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 1.21,
+          "openTime": "2026-12-22T06:05:02Z",
+          "closeTime": "2026-12-22T06:21:02Z",
+          "openPrice": 3608.32,
+          "closePrice": 3601.48,
+          "profit": -827.64,
+          "commission": -6.05,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-510"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.65,
+          "openTime": "2026-12-22T09:00:02Z",
+          "closeTime": "2026-12-22T09:38:34Z",
+          "openPrice": 3601.89,
+          "closePrice": 3589.39,
+          "profit": -812.5,
+          "commission": -3.25,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-511"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.85,
+          "openTime": "2026-12-22T14:05:00Z",
+          "closeTime": "2026-12-22T14:05:24Z",
+          "openPrice": 3587.89,
+          "closePrice": 3588.04,
+          "profit": 12.75,
+          "commission": -4.25,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-512"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "sell",
+          "volume": 2.26,
+          "openTime": "2026-12-22T17:10:03Z",
+          "closeTime": "2026-12-22T17:28:22Z",
+          "openPrice": 3594.81,
+          "closePrice": 3586.75,
+          "profit": 1821.56,
+          "commission": -11.3,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-513"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.46,
+          "openTime": "2026-12-22T14:00:02Z",
+          "closeTime": "2026-12-22T17:35:54Z",
+          "openPrice": 3585.5,
+          "closePrice": 3585.65,
+          "profit": 6.9,
+          "commission": -2.3,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-514"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 0.78,
+          "openTime": "2026-12-22T19:45:03Z",
+          "closeTime": "2026-12-22T19:45:15Z",
+          "openPrice": 3596.62,
+          "closePrice": 3596.77,
+          "profit": 11.7,
+          "commission": -3.9,
+          "swap": 0.0,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-515"
+        },
+        {
+          "symbol": "XAUUSD",
+          "side": "buy",
+          "volume": 1.37,
+          "openTime": "2026-12-22T20:35:00Z",
+          "closeTime": "2026-12-22T23:07:01Z",
+          "openPrice": 3595.12,
+          "closePrice": 3604.69,
+          "profit": 1311.09,
+          "commission": -6.85,
+          "swap": -84.27,
+          "partialCloses": 1,
+          "note": null,
+          "id": "closed-516"
         }
       ],
+      "warnings": [],
       "limits": [
         "closed-positions-only",
         "inout-excluded",
