@@ -1,0 +1,21 @@
+name = "dollyzoom-signal-api"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+
+# Create your KV namespace once with:
+#   npx wrangler kv namespace create SIGNALS_KV
+# Then replace the placeholder id below (KV ids are non-secret routing identifiers).
+[[kv_namespaces]]
+binding = "SIGNALS_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+PUBLIC_DELAY_MINUTES = "60"
+ALLOWED_ORIGINS = "https://dollyzoom.top,http://localhost:3000"
+
+# Configure secrets via Wrangler (NEVER commit secrets into this file):
+#   npx wrangler secret put INGEST_SECRET
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
+#   npx wrangler secret put TELEGRAM_CHAT_ID
+# Optional (only if you also want an authenticated 0-delay JSON feed):
+#   npx wrangler secret put MEMBER_FEED_SECRET
