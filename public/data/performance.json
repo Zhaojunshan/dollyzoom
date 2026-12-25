@@ -7,7 +7,7 @@
     {
       "schemaVersion": "1",
       "source": "manual-static-export",
-      "asOf": "2026-12-24T23:39:15Z",
+      "asOf": "2026-12-25T23:38:22Z",
       "timezone": "UTC",
       "currency": "USD",
       "account": {
@@ -24,8 +24,8 @@
       "overview": {
         "balance": 10437.07,
         "equity": 10437.07,
-        "balanceAsOf": "2026-12-24T23:39:15Z",
-        "equityAsOf": "2026-12-24T23:39:15Z"
+        "balanceAsOf": "2026-12-25T23:38:22Z",
+        "equityAsOf": "2026-12-25T23:38:22Z"
       },
       "equitySnapshots": [
         {
@@ -347,9 +347,34 @@
           "time": "2026-12-24T23:39:15Z",
           "equity": 10437.07,
           "balance": 10437.07
+        },
+        {
+          "time": "2026-12-25T04:13:09Z",
+          "equity": 10437.07,
+          "balance": 10437.07
+        },
+        {
+          "time": "2026-12-25T10:17:15Z",
+          "equity": 10437.07,
+          "balance": 10437.07
+        },
+        {
+          "time": "2026-12-25T16:13:44Z",
+          "equity": 10437.07,
+          "balance": 10437.07
+        },
+        {
+          "time": "2026-12-25T22:13:04Z",
+          "equity": 10437.07,
+          "balance": 10437.07
+        },
+        {
+          "time": "2026-12-25T23:38:22Z",
+          "equity": 10437.07,
+          "balance": 10437.07
         }
       ],
-      "equitySnapshotsNote": "Equity points are sparse recorded account readings, about every 6 hours from 2026-12-12 to 2026-12-25 Asia/Shanghai, plus the export reading. Earlier mark-to-market equity was not recorded. The continuous curve on this page is realized balance from closed trades, not historical equity.",
+      "equitySnapshotsNote": "Equity points are sparse recorded account readings, about every 6 hours from 2026-12-12 to 2026-12-26 Asia/Shanghai, plus the export reading. Earlier mark-to-market equity was not recorded. The continuous curve on this page is realized balance from closed trades, not historical equity.",
       "cashflows": [],
       "closedTrades": [
         {
@@ -3663,7 +3688,7 @@
     {
       "schemaVersion": "1",
       "source": "manual-static-export",
-      "asOf": "2026-12-24T23:39:16Z",
+      "asOf": "2026-12-25T23:38:24Z",
       "timezone": "UTC",
       "currency": "USD",
       "account": {
@@ -3680,8 +3705,8 @@
       "overview": {
         "balance": 88464.8,
         "equity": 88464.8,
-        "balanceAsOf": "2026-12-24T23:39:16Z",
-        "equityAsOf": "2026-12-24T23:39:16Z"
+        "balanceAsOf": "2026-12-25T23:38:24Z",
+        "equityAsOf": "2026-12-25T23:38:24Z"
       },
       "equitySnapshots": [
         {
@@ -4548,9 +4573,34 @@
           "time": "2026-12-24T23:39:16Z",
           "equity": 88464.8,
           "balance": 88464.8
+        },
+        {
+          "time": "2026-12-25T02:10:22Z",
+          "equity": 88464.8,
+          "balance": 88464.8
+        },
+        {
+          "time": "2026-12-25T06:16:53Z",
+          "equity": 88464.8,
+          "balance": 88464.8
+        },
+        {
+          "time": "2026-12-25T10:11:23Z",
+          "equity": 88464.8,
+          "balance": 88464.8
+        },
+        {
+          "time": "2026-12-25T14:20:58Z",
+          "equity": 88464.8,
+          "balance": 88464.8
+        },
+        {
+          "time": "2026-12-25T23:38:24Z",
+          "equity": 88464.8,
+          "balance": 88464.8
         }
       ],
-      "equitySnapshotsNote": "Equity points are recorded account readings from 2026-11-09 to 2026-12-25 Asia/Shanghai, plus the export reading. The path between snapshots is unknown. The continuous balance curve is realized balance from closed trades.",
+      "equitySnapshotsNote": "Equity points are recorded account readings from 2026-11-09 to 2026-12-26 Asia/Shanghai, plus the export reading. The path between snapshots is unknown. The continuous balance curve is realized balance from closed trades.",
       "cashflows": [],
       "closedTrades": [
         {
