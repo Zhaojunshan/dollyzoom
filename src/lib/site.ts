@@ -1,8 +1,30 @@
-/** Public site facts. No secrets, no checkout URL, and no personal contact address. */
+/**
+ * Public site facts and external funnel link slots.
+ * Never store API keys, webhook secrets, passwords, or private account credentials here.
+ */
 
 export const SITE_URL = "https://dollyzoom.top";
 export const SITE_NAME = "Trade Journal";
-export const PLANNED_MONTHLY_USD = 9;
+export const SIGNAL_DELAY_MINUTES = 60;
+
+/** Monthly subscription illustration figures (USD). Update here to reflect live plan pricing. */
+export const PLANNED_MONTHLY_USD = 49;
+export const COPY_MANAGEMENT_MONTHLY_USD = 149;
+
+/**
+ * External conversion destinations (replace empty strings with your live HTTPS URLs when ready).
+ * Leave empty to display an inline enrollment-pending state instead of a broken link.
+ */
+export const EXTERNAL_LINKS = {
+  /** Public X (Twitter) profile for daily execution recaps, e.g. "https://x.com/yourhandle" */
+  xProfile: "",
+  /** External checkout or member channel URL for real-time MT5 signal alerts */
+  signalSubscription: "",
+  /** External onboarding or signal-copy URL for managed MT5 copy trading */
+  copyTrading: "",
+  /** Optional public community channel (Telegram / Discord) for delayed recap updates */
+  community: "",
+} as const;
 
 /**
  * Root-relative public URL. Production Pages hosting is the domain root.

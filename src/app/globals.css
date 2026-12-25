@@ -62,8 +62,8 @@ body {
   overflow-x: clip;
   background-color: var(--background);
   background-image:
-    radial-gradient(1100px 420px at 92% -8%, rgba(22, 72, 138, 0.045), transparent 62%),
-    radial-gradient(900px 360px at 4% -6%, rgba(15, 107, 74, 0.03), transparent 58%);
+    radial-gradient(1200px 440px at 90% -8%, rgba(22, 72, 138, 0.055), transparent 62%),
+    radial-gradient(880px 360px at 4% -6%, rgba(15, 107, 74, 0.035), transparent 58%);
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -118,7 +118,7 @@ select:focus {
   justify-content: center;
   gap: 0.45rem;
   border-radius: 6px;
-  padding: 0.575rem 1.05rem;
+  padding: 0.6rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
@@ -144,13 +144,26 @@ select:focus {
   border: 1px solid var(--accent);
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
 }
 
 .btn-primary:hover:not(:disabled) {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
-  box-shadow: 0 2px 6px rgba(16, 55, 107, 0.16);
+  box-shadow: 0 4px 12px rgba(16, 55, 107, 0.18);
+}
+
+.btn-ink {
+  border: 1px solid var(--foreground);
+  background: var(--foreground);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+.btn-ink:hover:not(:disabled) {
+  border-color: #1e293b;
+  background: #1e293b;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
 }
 
 .btn-ghost {
@@ -208,7 +221,7 @@ select:focus {
   align-items: center;
   gap: 0.3rem;
   border-radius: 4px;
-  padding: 0.15rem 0.45rem;
+  padding: 0.16rem 0.48rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
@@ -257,6 +270,20 @@ select:focus {
   animation: loading-pulse 1.5s ease-in-out infinite;
 }
 
+@keyframes status-beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+.status-beacon {
+  animation: status-beacon 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -268,7 +295,8 @@ select:focus {
     transition: none;
   }
 
-  .loading-pulse {
+  .loading-pulse,
+  .status-beacon {
     animation: none;
   }
 }

@@ -322,24 +322,24 @@ export function ToolsApp() {
         </div>
       </section>
 
-      <section className="panel border-dashed px-5 py-6 sm:px-6" aria-labelledby="planned-heading">
+      <section className="panel border-l-[3px] border-l-accent px-5 py-6 sm:px-6" aria-labelledby="planned-heading">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-soft">Planned scope</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">Member access</p>
             <h2 id="planned-heading" className="editorial-title mt-1 text-2xl font-medium text-foreground">
-              Further analysis · planned
+              Real-time MT5 signals &amp; managed copy trading
             </h2>
             <p className="mt-2 max-w-[64ch] text-sm leading-6 text-muted">
-              Position sizing, the symbol and month summaries, fee drag, and CSV export are free and unlocked. What is not built is multi-period comparison and a longer risk report. ${PLANNED_MONTHLY_USD}/month is an illustration of a possible later price. Nothing can be purchased, and there is no payment-success state or login.
+              The position calculator, local journal, fee drag, and CSV export stay free forever. Upgrade to zero-delay MT5 signal alerts starting at ${PLANNED_MONTHLY_USD}/month or automated copy-trading management when you are ready.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2.5">
-            <Link href="/pricing/" className="btn btn-ghost">
-              Compare free and planned
+            <Link href="/pricing/" className="btn btn-primary">
+              Explore subscription plans →
             </Link>
-            <button type="button" className="btn btn-ghost opacity-55" disabled>
-              Subscriptions are not yet open
-            </button>
+            <Link href="/#signals" className="btn btn-ghost">
+              View delayed tape
+            </Link>
           </div>
         </div>
       </section>

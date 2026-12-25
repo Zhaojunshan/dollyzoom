@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { EXTERNAL_LINKS, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -15,39 +15,52 @@ export function Footer() {
               <p className="font-semibold tracking-[-0.01em] text-foreground">{SITE_NAME}</p>
             </div>
             <p className="max-w-sm text-[13.5px] leading-6 text-muted">
-              Closed-trade records and browser calculators. Not a broker. No signals, copy trading, or profit promise.
+              Automated MT5 strategy records, 1-hour delayed public signal tape, and risk calculators. Not a broker. No guaranteed returns.
             </p>
+            {EXTERNAL_LINKS.xProfile ? (
+              <a
+                href={EXTERNAL_LINKS.xProfile}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent transition-colors hover:text-accent-hover hover:underline hover:underline-offset-4"
+              >
+                Follow execution recaps on X →
+              </a>
+            ) : null}
           </div>
 
           <div className="space-y-2.5 sm:col-span-3">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-soft">Start</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-soft">Explore</p>
             <div className="flex flex-col gap-2 text-[13.5px] text-muted">
+              <Link href="/#signals" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
+                1-hour delayed signal tape
+              </Link>
               <Link href="/#records" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                View closed trades
+                Full closed-trade record
+              </Link>
+              <Link href="/pricing/" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
+                Signal &amp; copy-trading plans
               </Link>
               <Link href="/tools/#size" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                Use the free position calculator
+                Free position calculator
               </Link>
               <Link href="/guide/" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                Read the notes
+                Calculation notes
               </Link>
             </div>
           </div>
 
           <nav aria-label="Policies" className="space-y-2.5 sm:col-span-4">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-soft">Policies</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-soft">Disclosures</p>
             <div className="flex flex-col gap-2 text-[13.5px] text-muted">
-              <Link href="/pricing/" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                Pricing and the closed subscription
-              </Link>
               <Link href="/terms/" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                Terms
+                Terms of service
               </Link>
               <Link href="/privacy/" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                Privacy
+                Privacy policy
               </Link>
               <Link href="/acceptable-use/" className="w-fit transition-colors hover:text-accent hover:underline hover:underline-offset-4">
-                Acceptable use
+                Acceptable use &amp; risk rules
               </Link>
             </div>
           </nav>
@@ -57,7 +70,7 @@ export function Footer() {
           <p className="font-mono">
             {SITE_URL.replace("https://", "")} · © 2026 {SITE_NAME}
           </p>
-          <p>No contact form. Past records are not future results.</p>
+          <p>Published records are self-reported DEMO snapshots. Past performance does not guarantee future results.</p>
         </div>
       </div>
     </footer>
