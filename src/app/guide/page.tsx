@@ -10,16 +10,19 @@ export const metadata: Metadata = {
 
 const articles = [
   {
+    index: "01",
     href: "/guide/position-size/",
     title: "Position size and ticks",
     text: "Risk amount, volume step, and why XAUUSD is not an FX pip of 0.0001.",
   },
   {
+    index: "02",
     href: "/guide/drawdown/",
     title: "Drawdown and return",
     text: "When realized P&L drawdown, equity drawdown, and Modified Dietz are available.",
   },
   {
+    index: "03",
     href: "/guide/mt5-journal/",
     title: "MT5 journal",
     text: "How deals, partial closes, and open positions enter or stay off the public table.",
@@ -28,17 +31,29 @@ const articles = [
 
 export default function GuideIndexPage() {
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-      <p className="text-xs font-medium tracking-[0.16em] text-accent">NOTES</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">Notes</h1>
-      <p className="mt-3 text-sm leading-7 text-muted">
-        These pages explain the calculations this site actually performs. They do not quote a live market, and they do not treat the sample board as a market conclusion.
-      </p>
-      <div className="mt-6 grid gap-3">
+    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
+      <header className="border-b border-card-border pb-7">
+        <p className="kicker">NOTES</p>
+        <h1 className="editorial-title mt-2.5 text-4xl font-medium text-foreground">Notes</h1>
+        <p className="mt-3 max-w-[60ch] text-[15px] leading-7 text-muted">
+          These pages explain the calculations this site actually performs. They do not quote a live market, and they do not treat the sample board as a market conclusion.
+        </p>
+      </header>
+      <div className="mt-7 divide-y divide-card-border border-b border-card-border">
         {articles.map((article) => (
-          <Link key={article.href} href={article.href} className="panel block px-4 py-4 hover:bg-accent-soft">
-            <h2 className="font-semibold">{article.title}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">{article.text}</p>
+          <Link
+            key={article.href}
+            href={article.href}
+            className="group grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-3 py-6 transition-colors hover:bg-card/60 sm:px-3"
+          >
+            <span className="font-mono text-xs font-medium text-muted-soft">{article.index}</span>
+            <div>
+              <h2 className="editorial-title text-2xl font-medium text-foreground transition-colors group-hover:text-accent">
+                {article.title}
+              </h2>
+              <p className="mt-1.5 text-sm leading-6 text-muted">{article.text}</p>
+            </div>
+            <span className="font-mono text-sm text-accent transition-transform duration-150 group-hover:translate-x-1">→</span>
           </Link>
         ))}
       </div>

@@ -148,142 +148,199 @@ export function ToolsApp() {
 
   return (
     <div className="mt-8 space-y-8">
-      <section id="size" className="panel px-4 py-5 sm:px-5" aria-labelledby="size-heading">
-        <h2 id="size-heading" className="text-xl font-semibold">
-          Position size
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Lots are floored to the volume step so rounding does not spend more than the risk amount. Type tick size and tick value yourself. There is no symbol table, and gold is not treated as a 0.0001 FX pip.{" "}
-          <Link href="/guide/position-size/" className="text-accent underline underline-offset-4">
-            Common XAUUSD mistakes
-          </Link>
-        </p>
-        <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => event.preventDefault()}>
-          <Field label="Account currency" value={form.accountCurrency} placeholder="USD" inputMode="text" onChange={(value) => update("accountCurrency", value)} />
-          <Field label="Tick size" value={form.tickSize} placeholder="Minimum price change, for example 0.01" onChange={(value) => update("tickSize", value)} />
-          <Field label="Tick value per 1 lot" value={form.tickValue} placeholder="Account currency per tick" onChange={(value) => update("tickValue", value)} />
-          <Field label="Volume step" value={form.volumeStep} placeholder="For example 0.01" onChange={(value) => update("volumeStep", value)} />
-          <Field label="Minimum lot" value={form.minLot} placeholder="For example 0.01" onChange={(value) => update("minLot", value)} />
-          <Field label="Maximum lot, optional" value={form.maxLot} placeholder="Leave blank for no cap" onChange={(value) => update("maxLot", value)} />
-          <Field label="Stop distance" value={form.stopDistance} placeholder="Price units, not a default pip" onChange={(value) => update("stopDistance", value)} />
-          <Field label="Risk amount" value={form.riskAmount} placeholder="Account currency" onChange={(value) => update("riskAmount", value)} />
-        </form>
-        <div className="mt-4 rounded-xl bg-background px-3 py-3 text-sm leading-6" aria-live="polite">
-          {!formStarted ? (
-            <p>Enter the contract terms and a risk amount. The floored lot size appears here. A blank is not zero.</p>
-          ) : result.ok ? (
-            <>
-              <p>
-                Suggested lots <span className="num font-medium">{formatLots(result.lots)}</span>
-                {result.belowMin ? ". That is below the minimum lot, so the size stays at zero instead of stretching the risk." : null}
-                {result.capped ? ". Capped at the maximum lot." : null}
-              </p>
-              <p>
-                Estimated loss if the stop is hit{" "}
-                <span className="num font-medium">{formatSignedMoney(-result.estimatedLoss, result.accountCurrency)}</span>
-                . Unused risk <span className="num">{formatLots(result.unusedRisk)}</span> {result.accountCurrency}.
-              </p>
+      <section id="size" className="panel overflow-hidden" aria-labelledby="size-heading">
+        <div className="border-b border-card-border px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="size-heading" className="editorial-title text-2xl font-medium text-foreground">
+              Position size
+            </h2>
+            <span className="badge badge-accent">Arithmetic only</span>
+          </div>
+          <p className="mt-2 max-w-[68ch] text-sm leading-6 text-muted">
+            Lots are floored to the volume step so rounding does not spend more than the risk amount. Type tick size and tick value yourself. There is no symbol table, and gold is not treated as a 0.0001 FX pip.{" "}
+            <Link href="/guide/position-size/" className="font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
+              Common XAUUSD mistakes
+            </Link>
+          </p>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <form className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
+            <Field label="Account currency" value={form.accountCurrency} placeholder="USD" inputMode="text" onChange={(value) => update("accountCurrency", value)} />
+            <Field label="Tick size" value={form.tickSize} placeholder="e.g. 0.01" onChange={(value) => update("tickSize", value)} />
+            <Field label="Tick value per 1 lot" value={form.tickValue} placeholder="Currency per tick" onChange={(value) => update("tickValue", value)} />
+            <Field label="Volume step" value={form.volumeStep} placeholder="e.g. 0.01" onChange={(value) => update("volumeStep", value)} />
+            <Field label="Minimum lot" value={form.minLot} placeholder="e.g. 0.01" onChange={(value) => update("minLot", value)} />
+            <Field label="Maximum lot, optional" value={form.maxLot} placeholder="Blank for no cap" onChange={(value) => update("maxLot", value)} />
+            <Field label="Stop distance" value={form.stopDistance} placeholder="Price units" onChange={(value) => update("stopDistance", value)} />
+            <Field label="Risk amount" value={form.riskAmount} placeholder="Account currency" onChange={(value) => update("riskAmount", value)} />
+          </form>
+
+          <div className="panel-subtle mt-5 px-4 py-4 text-sm leading-6 sm:px-5" aria-live="polite">
+            {!formStarted ? (
               <p className="text-muted">
-                Raw lots {formatLots(result.rawLots)}. About {formatLots(result.lossPerLot)} {result.accountCurrency} per lot at the stop. Arithmetic only. No terminal connection and no order.
+                Enter the contract terms and a risk amount. The floored lot size appears here. A blank is not zero.
               </p>
-            </>
-          ) : (
-            <ul>
-              {result.errors.map((code) => (
-                <li key={code}>{FIELD_ERROR[code] ?? code}</li>
+            ) : result.ok ? (
+              <div className="space-y-3">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-soft">Suggested lots</p>
+                    <p className="num mt-1 text-2xl font-semibold text-accent">{formatLots(result.lots)}</p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-soft">Estimated loss at stop</p>
+                    <p className="num mt-1 text-xl font-semibold text-negative">
+                      {formatSignedMoney(-result.estimatedLoss, result.accountCurrency)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted-soft">Unused risk</p>
+                    <p className="num mt-1 text-xl font-semibold text-foreground">
+                      {formatLots(result.unusedRisk)} {result.accountCurrency}
+                    </p>
+                  </div>
+                </div>
+                {result.belowMin ? (
+                  <p className="text-xs font-medium text-warning">
+                    Below the minimum lot, so the size stays at zero instead of stretching the risk.
+                  </p>
+                ) : null}
+                {result.capped ? (
+                  <p className="text-xs font-medium text-muted">Capped at the maximum lot.</p>
+                ) : null}
+                <p className="border-t border-card-border pt-2.5 text-xs text-muted">
+                  Raw lots <span className="num font-medium text-foreground">{formatLots(result.rawLots)}</span>. About{" "}
+                  <span className="num font-medium text-foreground">{formatLots(result.lossPerLot)}</span> {result.accountCurrency} per lot at the stop. Arithmetic only. No terminal connection and no order.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-1 text-negative">
+                {result.errors.map((code) => (
+                  <li key={code}>{FIELD_ERROR[code] ?? code}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section id="journal" className="panel overflow-hidden" aria-labelledby="journal-heading">
+        <div className="border-b border-card-border px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="journal-heading" className="editorial-title text-2xl font-medium text-foreground">
+              Local journal
+            </h2>
+            <span className="badge badge-neutral">Browser storage only</span>
+          </div>
+          <p className="notice-warning mt-3 px-4 py-3 text-[13.5px] leading-6">
+            An imported file stays in this browser. Importing does not publish it and does not send it to a server. Do not put an account number, password, or server name in the file. Clearing site data, or switching browsers, removes the journal.
+          </p>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-6 text-foreground">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 rounded border-card-border-strong accent-accent"
+              checked={acknowledged}
+              onChange={(event) => setAcknowledged(event.target.checked)}
+            />
+            <span>I understand this import stays local and will not be published.</span>
+          </label>
+
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label className="text-sm">
+              <span className="sr-only">Choose a CSV or JSON file</span>
+              <input
+                type="file"
+                accept=".csv,.json,text/csv,application/json"
+                disabled={!acknowledged}
+                onChange={(event) => {
+                  void onFile(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+                className="block w-full max-w-full cursor-pointer text-sm text-muted file:mr-3 file:cursor-pointer file:rounded-[6px] file:border-0 file:bg-accent file:px-3.5 file:py-2 file:text-xs file:font-medium file:text-white file:transition-colors hover:file:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </label>
+            <button type="button" className="btn btn-ghost" onClick={() => void loadSample()}>
+              Load the fictional sample into the local journal
+            </button>
+          </div>
+
+          <p className="mt-4 rounded-[6px] border border-card-border bg-card-subtle/60 px-3.5 py-2.5 font-mono text-[11.5px] leading-5 text-muted">
+            CSV header: recordType,symbol,side,volume,openTime,closeTime,openPrice,closePrice,profit,commission,swap,time,amount,cashflowType. Use trade for a trade row and cashflow for cash, with a positive amount and type deposit or withdrawal. JSON uses closedTrades and cashflows. Account currency comes from the form above; a blank CSV import uses USD.
+          </p>
+
+          {errors.length ? (
+            <ul className="notice-danger mt-4 list-disc space-y-1 py-3 pl-8 pr-4 text-sm" role="alert">
+              {errors.map((error) => (
+                <li key={error}>{error}</li>
               ))}
             </ul>
-          )}
-        </div>
-      </section>
+          ) : null}
 
-      <section id="journal" className="panel px-4 py-5 sm:px-5" aria-labelledby="journal-heading">
-        <h2 id="journal-heading" className="text-xl font-semibold">
-          Local journal
-        </h2>
-        <p className="mt-2 rounded-xl bg-warning-bg px-3 py-3 text-sm leading-6 text-warning">
-          An imported file stays in this browser. Importing does not publish it and does not send it to a server. Do not put an account number, password, or server name in the file. Clearing site data, or switching browsers, removes the journal.
-        </p>
-        <label className="mt-4 flex items-start gap-2 text-sm leading-6">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={acknowledged}
-            onChange={(event) => setAcknowledged(event.target.checked)}
-          />
-          <span>I understand this import stays local and will not be published.</span>
-        </label>
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="text-sm">
-            <span className="sr-only">Choose a CSV or JSON file</span>
-            <input
-              type="file"
-              accept=".csv,.json,text/csv,application/json"
-              disabled={!acknowledged}
-              onChange={(event) => {
-                void onFile(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-              className="block w-full max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-[#061018] disabled:opacity-50"
-            />
-          </label>
-          <button type="button" className="rounded-full border border-card-border px-4 py-2 text-sm" onClick={() => void loadSample()}>
-            Load the fictional sample into the local journal
-          </button>
-        </div>
-        <p className="mt-3 text-xs leading-5 text-muted">
-          CSV header: recordType,symbol,side,volume,openTime,closeTime,openPrice,closePrice,profit,commission,swap,time,amount,cashflowType. Use trade for a trade row and cashflow for cash, with a positive amount and type deposit or withdrawal. JSON uses closedTrades and cashflows. Account currency comes from the form above; a blank CSV import uses USD.
-        </p>
-        {errors.length ? (
-          <ul className="mt-3 list-disc pl-5 text-sm text-negative" role="alert">
-            {errors.map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        ) : null}
-        {importNote ? <p className="mt-3 text-sm">{importNote}</p> : null}
-        {!journalReady ? <p className="mt-4 text-sm text-muted">Reading the journal stored in this browser…</p> : null}
-        {journalReady && !journal ? <p className="mt-4 text-sm leading-6 text-muted">No local journal yet. The public overview does not show what you import here.</p> : null}
-        {journal && view ? (
-          <div className="mt-5 space-y-4">
-            <p className="text-sm font-medium">Unpublished · this browser only</p>
-            <MetricGrid model={view} />
-            <BreakdownPanel view={view} />
-            <TradeTable
-              trades={view.trades}
-              currency={view.currency}
-              timeZone={view.timezone}
-              empty="The local journal has no closed trades."
-            />
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-primary" onClick={exportCsv}>
-                Export CSV
-              </button>
-              <Link href="/pricing/" className="btn btn-ghost">
-                This analysis is free now
-              </Link>
-              <button type="button" className="btn btn-ghost" onClick={clearJournal}>
-                Clear local journal
-              </button>
+          {importNote ? (
+            <p className="mt-4 rounded-[6px] border border-card-border bg-accent-soft/60 px-3.5 py-2.5 text-sm text-foreground">
+              {importNote}
+            </p>
+          ) : null}
+
+          {!journalReady ? <p className="mt-4 text-sm text-muted">Reading the journal stored in this browser…</p> : null}
+          {journalReady && !journal ? (
+            <p className="mt-4 text-sm leading-6 text-muted">
+              No local journal yet. The public overview does not show what you import here.
+            </p>
+          ) : null}
+
+          {journal && view ? (
+            <div className="mt-6 space-y-5 border-t border-card-border pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="badge badge-warning">Unpublished · This browser only</span>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary" onClick={exportCsv}>
+                    Export CSV
+                  </button>
+                  <Link href="/pricing/" className="btn btn-ghost">
+                    This analysis is free now
+                  </Link>
+                  <button type="button" className="btn btn-ghost" onClick={clearJournal}>
+                    Clear local journal
+                  </button>
+                </div>
+              </div>
+              <MetricGrid model={view} />
+              <BreakdownPanel view={view} />
+              <TradeTable
+                trades={view.trades}
+                currency={view.currency}
+                timeZone={view.timezone}
+                empty="The local journal has no closed trades."
+              />
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </section>
 
-      <section className="panel border-dashed px-4 py-5 sm:px-5" aria-labelledby="planned-heading">
-        <h2 id="planned-heading" className="text-xl font-semibold">
-          Further analysis · planned
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Position sizing, the symbol and month summaries, fee drag, and CSV export are free and unlocked. What is not built is multi-period comparison and a longer risk report. ${PLANNED_MONTHLY_USD}/month is an illustration of a possible later price. Nothing can be purchased, and there is no payment-success state or login.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/pricing/" className="btn btn-ghost">
-            Compare free and planned
-          </Link>
-          <button type="button" className="btn btn-ghost cursor-not-allowed opacity-60" disabled>
-            Subscriptions are not yet open
-          </button>
+      <section className="panel border-dashed px-5 py-6 sm:px-6" aria-labelledby="planned-heading">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-soft">Planned scope</p>
+            <h2 id="planned-heading" className="editorial-title mt-1 text-2xl font-medium text-foreground">
+              Further analysis · planned
+            </h2>
+            <p className="mt-2 max-w-[64ch] text-sm leading-6 text-muted">
+              Position sizing, the symbol and month summaries, fee drag, and CSV export are free and unlocked. What is not built is multi-period comparison and a longer risk report. ${PLANNED_MONTHLY_USD}/month is an illustration of a possible later price. Nothing can be purchased, and there is no payment-success state or login.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2.5">
+            <Link href="/pricing/" className="btn btn-ghost">
+              Compare free and planned
+            </Link>
+            <button type="button" className="btn btn-ghost opacity-55" disabled>
+              Subscriptions are not yet open
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -306,14 +363,14 @@ function Field({
   const id = label.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
   return (
     <label htmlFor={id} className="block text-sm">
-      <span>{label}</span>
+      <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.09em] text-muted-soft">{label}</span>
       <input
         id={id}
         value={value}
         placeholder={placeholder}
         inputMode={inputMode}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1 w-full rounded-xl border border-card-border bg-background px-3 py-2"
+        className="mt-1.5 w-full rounded-[6px] border border-card-border-strong bg-card px-3 py-2 text-sm text-foreground"
       />
     </label>
   );
