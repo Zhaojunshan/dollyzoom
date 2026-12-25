@@ -34,20 +34,27 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — closed-trade record`,
+    default: `${SITE_NAME} | Automated MT5 Signals & Closed-Trade Record`,
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "A public closed-trade journal and free browser tools. Published DEMO snapshots are unverified. No signals, copy trading, or profit promises.",
+    "Audit our automated MT5 execution through a 1-hour delayed public signal tape, full closed-trade ledger, and drawdown curves. Subscribe for real-time signals or managed copy trading. Published accounts are DEMO and unverified.",
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
   openGraph: {
-    title: SITE_NAME,
-    description: "Closed-trade records, position sizing, and a local journal. Unverified. No profit promise.",
+    title: `${SITE_NAME} | 1-Hour Delayed MT5 Signals & Track Record`,
+    description:
+      "Transparent automated MT5 trading track record with 1-hour delayed public tape, equity curves, and real-time subscriber plans. Published snapshots are DEMO and unverified.",
     type: "website",
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} | 1-Hour Delayed MT5 Signals & Track Record`,
+    description:
+      "Audit automated MT5 executions, closed trades, fees, and drawdown before subscribing to real-time signals or managed copy trading.",
   },
   robots: { index: true, follow: true },
 };

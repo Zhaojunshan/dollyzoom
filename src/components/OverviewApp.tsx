@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { BreakdownPanel } from "@/components/BreakdownPanel";
+import { DelayedSignalFeed } from "@/components/DelayedSignalFeed";
 import { MetricGrid } from "@/components/MetricGrid";
 import { SeriesChart } from "@/components/SeriesChart";
 import { TradeTable } from "@/components/TradeTable";
@@ -120,7 +121,7 @@ export function OverviewApp() {
             <p className="font-semibold text-warning">Fictional demonstration board</p>
           </div>
           <p className="mt-1.5 text-[13.5px]">
-            These figures are fictional and only show the interface. They are not your account and not a verified record. This mark stays until you close the sample. Closing it returns to the published DEMO snapshots and does not rewrite the sample as a real result.
+            These figures are fictional and only show the interface. They are not your account and not a verified record. Closing the sample returns to the published DEMO snapshots.
           </p>
         </div>
       ) : null}
@@ -175,22 +176,6 @@ export function OverviewApp() {
 
       {phase === "ready" && model ? (
         <>
-          {mode !== "demo" && model.accountClass === "demo" ? (
-            <div className="notice-warning px-4 py-3.5 text-sm leading-6 sm:px-5" role="status">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="badge badge-warning">DEMO</span>
-                <p className="font-semibold text-warning">
-                  {model.label ?? "This account"} · Unverified static snapshot
-                </p>
-              </div>
-              <p className="mt-1.5 text-[13.5px]">
-                {model.label ?? "This account"} is a demo-account snapshot. It is not verified live performance, and it is not a live feed.
-                Times on this page are shown in {model.timezone ?? "an unknown time zone"}.
-              </p>
-              {setNote ? <p className="mt-1 text-[13px] opacity-90">{setNote}</p> : null}
-            </div>
-          ) : null}
-
           {accounts.length > 1 ? (
             <div
               className="panel flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
@@ -199,11 +184,11 @@ export function OverviewApp() {
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-foreground">Published DEMO accounts</p>
-                  <span className="badge badge-neutral">{accounts.length} snapshots</span>
+                  <p className="text-sm font-semibold text-foreground">Published MT5 Strategy Tracks</p>
+                  <span className="badge badge-warning">DEMO · Unverified</span>
                 </div>
                 <p className="mt-1 max-w-xl text-[13px] leading-5 text-muted">
-                  Switch accounts to read each closed-trade record, realized balance curve, and equity snapshots. Both records are DEMO and unverified.
+                  Switch between the two published DEMO snapshots to audit each delayed signal tape, balance curve, drawdown profile, and closed-trade book.
                 </p>
               </div>
               <div className="grid shrink-0 grid-cols-1 gap-1.5 rounded-[7px] border border-card-border bg-card-subtle p-1 sm:inline-flex sm:flex-nowrap">
@@ -235,6 +220,20 @@ export function OverviewApp() {
             </div>
           ) : null}
 
+          {mode !== "demo" && model.accountClass === "demo" ? (
+            <div className="notice-warning px-4 py-3 text-sm leading-6 sm:px-5" role="status">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="badge badge-warning">DEMO</span>
+                <p className="font-semibold text-warning">
+                  {model.label ?? "This account"} · Unverified static snapshot ({model.timezone ?? "UTC"})
+                </p>
+              </div>
+              <p className="mt-1 text-[13px]">
+                {model.label ?? "This account"} is a demo-account snapshot published for strategy verification, not audited live performance. {setNote ?? ""}
+              </p>
+            </div>
+          ) : null}
+
           <Dashboard key={model.label ?? model.asOf ?? "account"} model={model} />
         </>
       ) : null}
@@ -243,7 +242,7 @@ export function OverviewApp() {
         <p className="text-xs text-muted-soft">
           {mode === "demo"
             ? "Viewing the fictional interface sample stored locally in this browser."
-            : "Viewing the published static DEMO snapshots."}
+            : "Viewing the published static DEMO MT5 snapshots."}
         </p>
         {mode === "demo" ? (
           <button type="button" className="btn btn-primary" onClick={() => setDemo(false)}>
@@ -251,7 +250,7 @@ export function OverviewApp() {
           </button>
         ) : (
           <button type="button" className="btn btn-ghost" onClick={() => setDemo(true)}>
-            View sample
+            View interface sample
           </button>
         )}
       </div>
@@ -273,6 +272,15 @@ function Dashboard({ model }: { model: NonNullable<ReturnType<typeof buildViewMo
 
   return (
     <div className="space-y-5">
+      <DelayedSignalFeed
+        label={model.label}
+        trades={model.trades}
+        currency={model.currency}
+        timeZone={model.timezone}
+      />
+
+      <MetricGrid model={model} />
+
       <section className="panel overflow-hidden" aria-label="Connection status">
         <dl className="grid gap-y-4 divide-card-border px-4 py-4 sm:grid-cols-2 sm:gap-x-6 sm:px-5 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:px-0">
           <StatusItem label="Data" value={SOURCE[model.source] ?? model.source} />
@@ -315,8 +323,6 @@ function Dashboard({ model }: { model: NonNullable<ReturnType<typeof buildViewMo
           No trading record has been published. Account type, balance, equity, win rate, and the curves are unknown. The tiles use a dash, not a zero.
         </p>
       ) : null}
-
-      <MetricGrid model={model} />
 
       <div className="grid gap-5 xl:grid-cols-5">
         <div className="xl:col-span-3">

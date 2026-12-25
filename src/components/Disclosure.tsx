@@ -5,14 +5,14 @@ export function Disclosure() {
         <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
           Risk and data status
         </h2>
-        <span className="badge badge-neutral">Self-reported · Unverified</span>
+        <span className="badge badge-neutral">Self-reported · Unverified DEMO</span>
       </div>
       <div className="mt-3.5 grid gap-4 md:grid-cols-2 md:gap-8">
         <p>
-          Records shown here are self-reported. They are not checked by a broker, an auditor, or this site. Account type stays unknown until the file says otherwise. A demo or live label is still not a verified funded record. Net P&amp;L includes commission and swap. Deposits and withdrawals are not P&amp;L. Deals alone cannot rebuild mark-to-market equity, so realized P&amp;L drawdown is never labeled as equity drawdown.
+          Records shown here are self-reported static MT5 exports. They are not audited by a broker or third party, and published accounts remain labeled DEMO and unverified. Net P&amp;L includes commission and swap. Deposits and withdrawals are excluded from win rate. Equity drawdown is computed solely from recorded equity snapshots.
         </p>
         <p>
-          This is not a broker. It does not give investment advice, trade signals, copy trading, or order entry, and it cannot send instructions to a terminal. Past results are not future results. The position calculator only does arithmetic with the contract terms you type.
+          This site is not a broker and does not provide personalized investment advice or guaranteed profits. Paid subscription fees cover real-time signal delivery software and copy-trading technical management only. Leveraged FX and metals trading carries substantial risk of loss, and past results are not indicative of future performance.
         </p>
       </div>
     </aside>

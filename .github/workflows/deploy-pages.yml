@@ -77,7 +77,8 @@ jobs:
           test -f out/acceptable-use/index.html
           grep -q 'Trade Journal' out/index.html
           grep -q 'self-reported' out/index.html
-          grep -q 'not yet open' out/pricing/index.html
+          grep -q 'Real-Time Signals' out/pricing/index.html
+          grep -q 'self-reported' out/pricing/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

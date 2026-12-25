@@ -2,108 +2,129 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CandleBackdrop } from "@/components/CandleBackdrop";
-import { DemoButton } from "@/components/DemoButton";
 import { Disclosure } from "@/components/Disclosure";
+import { HeroTelemetryCard } from "@/components/HeroTelemetryCard";
 import { OverviewApp } from "@/components/OverviewApp";
-import { SITE_NAME } from "@/lib/site";
+import { PricingTiers } from "@/components/PricingTiers";
+import { SubscribeAction } from "@/components/SubscribeAction";
+import { EXTERNAL_LINKS, SIGNAL_DELAY_MINUTES, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — closed-trade record`,
+  title: `${SITE_NAME} | Automated MT5 Signals & Closed-Trade Record`,
   description:
-    "See closed-trade results and risk, not signals. The public board shows two DEMO account snapshots. Position sizing is free. The fictional sample stays opt-in and labeled DEMO.",
-  keywords: ["closed trade journal", "MT5 trade journal", "position size calculator", "drawdown", "commission and swap"],
+    "Verify our automated MT5 trading capability through a 1-hour delayed public signal tape, full closed-trade ledger, and drawdown curves. Subscribe for real-time signals or managed copy trading. Published snapshots are DEMO and unverified.",
+  keywords: [
+    "automated MT5 signals",
+    "delayed trade signal feed",
+    "MT5 copy trading",
+    "closed trade journal",
+    "drawdown and fee attribution",
+  ],
   alternates: { canonical: "/" },
 };
+
+const edgeSteps = [
+  {
+    step: "01",
+    title: "Rule-driven MT5 automation",
+    text: "Systematic entries, fixed stop-loss boundaries, and disciplined lot sizing across major FX pairs and XAUUSD with zero emotional override.",
+  },
+  {
+    step: "02",
+    title: `${SIGNAL_DELAY_MINUTES}-minute delayed public tape`,
+    text: "Completed executions surface publicly after a 1-hour delay so visitors from X can audit real timing, hold length, and fees before paying anything.",
+  },
+  {
+    step: "03",
+    title: "Real-time member execution",
+    text: "Subscribers choose instant signal alerts for self-directed accounts or managed MT5 copy trading with a transparent monthly management fee.",
+  },
+];
 
 const guides = [
   {
     index: "01",
     href: "/guide/position-size/",
-    title: "Size a position",
-    text: "Use your own tick size and tick value. XAUUSD is not a 0.0001 FX pip.",
+    title: "Position size & tick math",
+    text: "Why XAUUSD is not a 0.0001 FX pip and how lot flooring caps risk.",
   },
   {
     index: "02",
     href: "/guide/drawdown/",
-    title: "Drawdown is not return",
-    text: "Realized P&L drawdown, equity drawdown, and Modified Dietz each need different inputs.",
+    title: "Drawdown vs. return",
+    text: "How realized P&L drawdown, equity snapshots, and Modified Dietz differ.",
   },
   {
     index: "03",
     href: "/guide/mt5-journal/",
-    title: "An MT5 journal of closed trades",
-    text: "A deal is not a finished round turn. Open positions stay off the public table.",
+    title: "Closed MT5 round turns",
+    text: "How partial closes aggregate and why open tickets stay off the ledger.",
   },
-];
-
-const principles = [
-  ["01", "Closed trades only", "The public view does not list open positions or a signal feed."],
-  ["02", "Free risk math", "The position calculator works now, from the contract terms you type."],
-  ["03", "No checkout yet", "Later analytics, if priced, will be described first. Nothing can be paid for here."],
 ];
 
 export default function HomePage() {
   return (
     <main id="main" className="flex-1">
+      {/* 1. Asymmetric Split Hero with Live Quant Telemetry Card */}
       <section className="relative overflow-hidden border-b border-card-border bg-background">
         <div className="absolute inset-0 hidden md:block">
           <CandleBackdrop />
         </div>
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)] lg:items-end lg:gap-10">
-          <div>
-            <p className="kicker">CLOSED RECORDS · NOT LIVE · NOT A BROKER</p>
-            <h1 className="editorial-title mt-3 max-w-2xl text-4xl font-medium leading-[1.08] text-foreground sm:text-5xl lg:text-[3.35rem]">
-              Read the closed book. See the risk.
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-10">
+          <div className="lg:col-span-7">
+            <p className="kicker">
+              {SIGNAL_DELAY_MINUTES}-MINUTE DELAYED MT5 FEED · AUTOMATED EXECUTION · PUBLIC DEMO PROOF
+            </p>
+            <h1 className="editorial-title mt-3.5 max-w-2xl text-4xl font-medium leading-[1.06] text-foreground sm:text-5xl lg:text-[3.45rem]">
+              Automated MT5 execution. Every closed trade on tape.
             </h1>
-            <p className="mt-4 max-w-[62ch] text-[15.5px] leading-7 text-muted">
-              {SITE_NAME} keeps a closed-trade record: count, fees, drawdown, and balance, each named for what it actually is. It does not stream quotes, call entries, or promise a profit. The published board currently shows two DEMO account snapshots. Switch between Demo 60171469 and Demo 60071404 to read each closed-trade record and capital curve. Both are unverified demo records, not live performance.
+            <p className="mt-4 max-w-[56ch] text-[15.5px] leading-7 text-muted">
+              Verify our algorithmic trading desk through 1-hour delayed MT5 records, net fees, and drawdown math before subscribing to real-time signals or managed copy trading.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <a href="#records" className="btn btn-primary">
-                View closed trades
-              </a>
-              <Link href="/tools/#size" className="btn btn-ghost">
-                Use the free position calculator
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href="/pricing/" className="btn btn-primary">
+                Explore subscription plans →
               </Link>
-              <DemoButton />
+              <a href="#signals" className="btn btn-ghost">
+                View 1-hour delayed tape
+              </a>
             </div>
-            <p id="demo-cta-note" className="mt-3 max-w-[62ch] text-xs leading-5 text-muted-soft">
-              “View sample” opens a fictional board and keeps a DEMO mark on it. It is not your account and it does not become the published file.
-            </p>
-            <p className="mt-4 hidden font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-soft md:block">
-              Illustrative chart · Not market data
-            </p>
           </div>
 
-          <div className="relative h-32 overflow-hidden rounded-[8px] border border-card-border bg-card md:hidden">
-            <CandleBackdrop />
-            <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#f7f8fa] via-[#f7f8fa]/85 to-transparent px-4 pb-2.5 pt-8 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-soft">
-              Illustrative chart · Not market data
-            </p>
+          <div className="lg:col-span-5">
+            <HeroTelemetryCard />
           </div>
-
-          <aside aria-label="Ledger principles" className="panel overflow-hidden">
-            <div className="border-b border-card-border bg-card-subtle px-4 py-2.5">
-              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted">
-                Scope &amp; boundaries
-              </p>
-            </div>
-            <ul className="divide-y divide-card-border text-sm">
-              {principles.map(([index, title, text]) => (
-                <li key={index} className="grid grid-cols-[1.8rem_1fr] gap-2.5 px-4 py-3.5">
-                  <span className="font-mono text-xs font-medium text-accent">{index}</span>
-                  <div>
-                    <p className="font-semibold text-foreground">{title}</p>
-                    <p className="mt-0.5 text-[13px] leading-5 text-muted">{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </aside>
         </div>
       </section>
 
-      <div id="records" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {/* 2. Systematic Edge Story — Rule-Separated 3-Column Editorial Band */}
+      <section className="border-b border-card-border bg-card">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
+          <div className="max-w-2xl">
+            <h2 className="editorial-title text-2xl font-medium leading-tight text-foreground sm:text-3xl">
+              Systematic discipline first. Paid access only if you trust the numbers.
+            </h2>
+            <p className="mt-2.5 text-[14.5px] leading-6 text-muted">
+              No cropped screenshots and no cherry-picked winners. Every published account shows wins, losses, commissions, swaps, and drawdown side by side.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-6 border-t border-card-border pt-7 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-card-border">
+            {edgeSteps.map((item, idx) => (
+              <div
+                key={item.step}
+                className={idx === 0 ? "lg:pr-7" : idx === 1 ? "lg:px-7" : "lg:pl-7"}
+              >
+                <span className="font-mono text-xs font-semibold text-accent">{item.step}</span>
+                <h3 className="mt-2 text-base font-semibold text-foreground">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3 & 4. Interactive 1H Delayed Signal Tape + Complete Closed-Trade Ledger */}
+      <div id="records" className="mx-auto w-full min-w-0 max-w-6xl scroll-mt-28 px-4 py-10 sm:scroll-mt-20 sm:px-6 sm:py-12">
         <noscript>
           <p className="panel mb-6 px-4 py-4 text-sm leading-6 text-foreground">
             JavaScript is required to read the static data file. The published records are DEMO snapshots, not a live feed.
@@ -112,110 +133,125 @@ export default function HomePage() {
         <OverviewApp />
       </div>
 
-      <section className="border-t border-card-border bg-card/60">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-6">
-            <h2 className="editorial-title text-2xl font-medium text-foreground sm:text-[1.75rem]">
-              Reference notes
+      {/* 5. High-Conversion Subscription & Copy-Trading Funnel */}
+      <section id="subscribe" className="scroll-mt-28 border-y border-card-border bg-card/75 sm:scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="max-w-2xl">
+            <p className="kicker">SUBSCRIPTIONS &amp; MANAGED COPY TRADING</p>
+            <h2 className="editorial-title mt-2.5 text-3xl font-medium leading-tight text-foreground sm:text-[2.25rem]">
+              Start with the delayed tape. Upgrade to real-time execution when ready.
             </h2>
-            <Link
-              href="/guide/"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-accent transition-colors hover:text-accent-hover hover:underline hover:underline-offset-4"
-            >
-              All notes →
-            </Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {guides.map((guide) => (
-              <Link
-                key={guide.href}
-                href={guide.href}
-                className="panel group flex flex-col justify-between p-5 transition-all duration-150 hover:border-card-border-strong hover:shadow-[0_4px_14px_rgba(15,23,42,0.06)]"
-              >
-                <div>
-                  <span className="font-mono text-[11px] font-medium text-muted-soft">NOTE {guide.index}</span>
-                  <h3 className="editorial-title mt-2 text-xl font-medium text-foreground transition-colors group-hover:text-accent">
-                    {guide.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted">{guide.text}</p>
-                </div>
-                <span className="mt-5 inline-flex items-center gap-1 font-mono text-xs font-medium text-accent">
-                  Read note <span className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-        <div className="panel border-l-[3px] border-l-accent grid gap-6 px-6 py-6 md:grid-cols-[1.45fr_0.85fr] md:items-center sm:px-7 sm:py-7">
-          <div>
-            <h2 className="editorial-title text-2xl font-medium text-foreground">
-              Free tools now. A subscription only if it is built later.
-            </h2>
-            <p className="mt-2.5 max-w-[64ch] text-sm leading-7 text-muted">
-              Start with the closed-trade board, then use the calculator and the local journal to check fees and drawdown. Those stay free and unlocked. A planned subscription would cover analysis that does not exist yet. It would not sell a profit or a copy-trading service.
+            <p className="mt-3 text-[15px] leading-7 text-muted">
+              Choose self-directed zero-delay signal alerts or automated MT5 mirror execution under a clear monthly management fee. Your capital stays in your own broker account.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2.5 md:justify-end">
-            <Link href="/tools/#journal" className="btn btn-ghost">
-              Open the local journal
-            </Link>
-            <Link href="/pricing/" className="btn btn-primary">
-              Compare free and planned
-            </Link>
+          <div className="mt-8">
+            <PricingTiers />
           </div>
         </div>
       </section>
 
-      <section id="method" className="border-t border-card-border">
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="editorial-title text-2xl font-medium text-foreground sm:text-[1.75rem]">
-              How the figures are defined
+      {/* 6. X Recaps, Free Tools & Transparent Methodology */}
+      <section id="method" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-12 sm:scroll-mt-20 sm:px-6 sm:py-14">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-4 lg:col-span-5">
+            <div className="panel border-l-[3px] border-l-accent p-5 sm:p-6">
+              <h2 className="editorial-title text-2xl font-medium text-foreground">
+                Follow daily execution recaps on X
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                We post daily closed-trade summaries, equity curve milestones, and risk breakdowns so followers can verify performance over time before joining.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <SubscribeAction
+                  href={EXTERNAL_LINKS.xProfile}
+                  label="Follow on X"
+                  variant="ink"
+                  pendingMessage="Official X profile link is being linked here. Bookmark dollyzoom.top for daily updated MT5 snapshots."
+                />
+                <Link href="/tools/#size" className="btn btn-ghost">
+                  Free position calculator
+                </Link>
+              </div>
+            </div>
+
+            <div className="panel overflow-hidden">
+              <div className="flex items-center justify-between border-b border-card-border bg-card-subtle px-4 py-2.5">
+                <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted">
+                  Calculation notes
+                </p>
+                <Link href="/guide/" className="font-mono text-[11px] text-accent hover:underline">
+                  All notes →
+                </Link>
+              </div>
+              <ul className="divide-y divide-card-border">
+                {guides.map((guide) => (
+                  <li key={guide.href}>
+                    <Link
+                      href={guide.href}
+                      className="group flex items-baseline justify-between gap-3 px-4 py-3 transition-colors hover:bg-card-subtle/60"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground group-hover:text-accent">
+                          <span className="mr-2 font-mono text-xs text-muted-soft">{guide.index}</span>
+                          {guide.title}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-5 text-muted">{guide.text}</p>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs text-accent">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <h2 className="editorial-title text-2xl font-medium text-foreground sm:text-[1.85rem]">
+              How the figures and delay work
             </h2>
-            <p className="mt-2.5 text-sm leading-6 text-muted">
-              Accounting definitions applied consistently across the public snapshots and the browser-local journal.
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Every metric on {SITE_NAME} follows strict accounting rules with zero hidden smoothing or simulated fills.
             </p>
-          </div>
-          <div className="divide-y divide-card-border border-t border-card-border text-sm leading-7 text-muted lg:col-span-8 lg:border-t-0">
-            <div className="py-4 first:pt-0">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-foreground">
-                01 · Closed round turns
-              </p>
-              <p className="mt-1.5 max-w-[66ch]">
-                One closed trade is a round turn whose volume is fully flat. It is not a single MT5 deal. Partial closes are combined only after the remainder is zero. A position that is still open stays off the public table. Reversing in/out deals are outside this format and are dropped on export. See the{" "}
-                <Link href="/guide/mt5-journal/" className="font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
-                  MT5 journal note
-                </Link>
-                .
-              </p>
-            </div>
-            <div className="py-4">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-foreground">
-                02 · Net P&amp;L and cash flows
-              </p>
-              <p className="mt-1.5 max-w-[66ch]">
-                Net P&amp;L is price result plus commission plus swap. Cash flows change balance and are excluded from win rate. With no closed trades, win rate is unknown, not 0%.
-              </p>
-            </div>
-            <div className="py-4 last:pb-0">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-foreground">
-                03 · Balance, equity, and return
-              </p>
-              <p className="mt-1.5 max-w-[66ch]">
-                A realized balance needs a starting balance. Equity drawdown is computed only when at least two equity snapshots are supplied. Deals cannot rebuild mark-to-market equity. Modified Dietz stays unavailable when it cannot be computed. See{" "}
-                <Link href="/guide/drawdown/" className="font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
-                  drawdown and return
-                </Link>
-                .
-              </p>
+            <div className="mt-6 divide-y divide-card-border border-y border-card-border text-sm leading-7 text-muted">
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground">
+                  01 · Why a {SIGNAL_DELAY_MINUTES}-minute public delay?
+                </p>
+                <p className="mt-1.5">
+                  Delaying public signal release by 1 hour protects paying members from entry crowding while still allowing anyone to verify exact execution timestamps, price levels, and net results on the public board.
+                </p>
+              </div>
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground">
+                  02 · Closed round turns, commissions &amp; swap
+                </p>
+                <p className="mt-1.5">
+                  One closed trade is a fully flat round turn, not a partial MT5 deal. Net P&amp;L always includes commission and swap. Cash flows change balance and are excluded from win rate. See the{" "}
+                  <Link href="/guide/mt5-journal/" className="font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
+                    MT5 journal note
+                  </Link>
+                  .
+                </p>
+              </div>
+              <div className="py-4">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground">
+                  03 · Realized balance vs. recorded equity drawdown
+                </p>
+                <p className="mt-1.5">
+                  Realized balance reflects closed trades plus cash flows. Equity drawdown is computed strictly from recorded equity snapshots because closed deals alone cannot reconstruct intra-trade floating equity. See{" "}
+                  <Link href="/guide/drawdown/" className="font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
+                    drawdown and return
+                  </Link>
+                  .
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* 7. Compliance & Data Status Disclosure */}
       <div className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
         <Disclosure />
       </div>

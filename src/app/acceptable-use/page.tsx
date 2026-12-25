@@ -5,32 +5,30 @@ import { LegalDocument } from "@/components/LegalDocument";
 
 export const metadata: Metadata = {
   title: "Acceptable use",
-  description: "Do not present Trade Journal as a verified profit record, a broker, or a copy-trading service, and do not publish account credentials.",
+  description: "Rules for using Trade Journal records, 1-hour delayed signals, and browser risk calculators responsibly.",
   alternates: { canonical: "/acceptable-use/" },
 };
 
 export default function AcceptableUsePage() {
   return (
-    <LegalDocument title="Acceptable use" updated="November 24, 2026">
+    <LegalDocument title="Acceptable use" updated="December 25, 2026">
       <p>
         These rules are part of the <Link href="/terms/">terms</Link>.
       </p>
-      <h2>Use it this way</h2>
+      <h2>Permitted use</h2>
       <ul>
-        <li>Treat the public page as a self-reported, unchecked closed-trade record.</li>
-        <li>Publish only records you have the right to publish. Keep passwords, servers, sessions, tickets, and open positions off the public file. The current DEMO labels include the account numbers the owner asked to display.</li>
-        <li>Treat the position calculator as arithmetic. The contract terms are the ones in your broker’s specification.</li>
+        <li>Audit the public 1-hour delayed signal tape and closed-trade ledger as self-reported, unverified records.</li>
+        <li>Use the position calculator with your own broker contract specifications to understand stop-loss risk before trading.</li>
+        <li>Share public record links on social platforms such as X with accurate context, including DEMO and risk disclosures.</li>
       </ul>
-      <h2>Do not use it this way</h2>
+      <h2>Prohibited use</h2>
       <ul>
-        <li>Do not describe the sample, an unconnected board, or an unverified record as real, audited, or a guaranteed profit.</li>
-        <li>Do not put a password, login, server, session, or someone else’s unauthorized record in a public file or in the journal.</li>
-        <li>Do not describe the site as a broker, a signal service, a copy-trading system, or an automated trading program.</li>
-        <li>Do not use the illustrated price to pretend a payment succeeded or a subscription is active.</li>
+        <li>Do not misrepresent published DEMO snapshots or the fictional interface sample as audited live profits or guaranteed returns.</li>
+        <li>Do not redistribute paid real-time member alerts or copy-trading feeds publicly without permission.</li>
+        <li>Do not submit broker passwords, login numbers, or server credentials anywhere in public files or local exports meant for sharing.</li>
       </ul>
-      <h2>Age</h2>
-      <p>The site discusses trading records and is not meant for anyone under 18.</p>
-      <p>There is no form that accepts credentials or messages. If a file you meant to publish contains a credential, do not upload it, and change that credential with your broker.</p>
+      <h2>Age requirement</h2>
+      <p>This website covers leveraged trading records and is intended strictly for adults aged 18 and older.</p>
     </LegalDocument>
   );
 }
