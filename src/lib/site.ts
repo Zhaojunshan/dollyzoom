@@ -24,8 +24,8 @@ export const COPY_MANAGEMENT_MONTHLY_USD = 149;
  * Leave empty to display an inline enrollment-pending state instead of a broken link.
  */
 export const EXTERNAL_LINKS = {
-  /** Public X (Twitter) profile for daily execution recaps, e.g. "https://x.com/yourhandle" */
-  xProfile: "",
+  /** Public X (Twitter) profile for daily execution recaps */
+  xProfile: "https://x.com/cc32014",
   /** External checkout or member channel URL for real-time MT5 signal alerts */
   signalSubscription: "",
   /** External onboarding or signal-copy URL for managed MT5 copy trading */
