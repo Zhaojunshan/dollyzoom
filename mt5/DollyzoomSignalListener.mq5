@@ -6,7 +6,7 @@
 //| Setup in MetaTrader 5:                                           |
 //|   1. Tools -> Options -> Expert Advisors                         |
 //|      Enable "Allow WebRequest for listed URL" and add:           |
-//|      https://api.dollyzoom.top                                   |
+//|      https://dollyzoom-signal-api.dollyzoom-desk.workers.dev     |
 //|   2. Copy this file into MQL5/Experts/ and compile in MetaEditor |
 //|   3. Attach to any chart and fill InpIngestSecret locally        |
 //|      (never hardcode secrets in source code).                    |
@@ -15,7 +15,7 @@
 #property version   "1.00"
 #property strict
 
-input string InpEndpointUrl      = "https://api.dollyzoom.top/api/ingest/event"; // Worker event ingest URL
+input string InpEndpointUrl      = "https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/api/ingest/event"; // Worker event ingest URL
 input string InpIngestSecret     = "";                                           // Bearer secret (enter locally in MT5)
 input string InpAccountLabel     = "Demo 60171469";                              // Public display label
 input int    InpHeartbeatSeconds = 300;                                          // Equity heartbeat interval (seconds)
