@@ -1,13 +1,16 @@
 name = "dollyzoom-signal-api"
 main = "src/index.mjs"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-26"
 
-# Create your KV namespace once with:
-#   npx wrangler kv namespace create SIGNALS_KV
-# Then replace the placeholder id below (KV ids are non-secret routing identifiers).
 [[kv_namespaces]]
 binding = "SIGNALS_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "e0c99f6d4f924039890d2e008b101190"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [vars]
 PUBLIC_DELAY_MINUTES = "60"

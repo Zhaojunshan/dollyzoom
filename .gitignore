@@ -44,3 +44,6 @@ next-env.d.ts
 mt5-export.local.json
 *.local.json
 __pycache__/
+
+# Cloudflare Wrangler local state
+.wrangler/

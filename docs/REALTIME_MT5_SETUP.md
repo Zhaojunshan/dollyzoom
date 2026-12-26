@@ -41,12 +41,12 @@
    ```powershell
    npx wrangler deploy
    ```
-5. （推荐）在 Cloudflare 控制台 → Workers & Pages → `dollyzoom-signal-api` → Settings → Domains & Routes 中绑定自定义子域名 **`api.dollyzoom.top`**。
+5. 当前线上 Worker 地址已分配为 **`https://dollyzoom-signal-api.dollyzoom-desk.workers.dev`**（后续如果将 `dollyzoom.top` DNS 迁入 Cloudflare，也可以在 Workers & Pages → `dollyzoom-signal-api` → Settings → Domains & Routes 中额外绑定自定义域名 `api.dollyzoom.top`）。
 6. 验证健康接口（无需密钥）：
    ```powershell
-   curl https://api.dollyzoom.top/health
+   curl https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/health
    ```
-   预期返回：`{"ok":true,"delayMinutes":60,"accountsStored":0,"telegramConfigured":false}`。
+   预期返回：`{"ok":true,"delayMinutes":60,"accountsStored":2,"telegramConfigured":false}`。
 
 ---
 
@@ -63,7 +63,7 @@
    npx wrangler secret put TELEGRAM_BOT_TOKEN
    npx wrangler secret put TELEGRAM_CHAT_ID
    ```
-5. 再次访问 `https://api.dollyzoom.top/health`，确认 `"telegramConfigured": true`。
+5. 再次访问 `https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/health`，确认 `"telegramConfigured": true`。
 
 ---
 
@@ -86,7 +86,7 @@
    ```
 3. 在本机设置环境变量并开启每 60 秒自动推送（有变化才推送，无变化静默跳过；首次推送会自动种子化历史订单，**不会**向 Telegram 刷屏发送旧订单）：
    ```powershell
-   $env:DOLLYZOOM_INGEST_URL = "https://api.dollyzoom.top/api/ingest/snapshot"
+   $env:DOLLYZOOM_INGEST_URL = "https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/api/ingest/snapshot"
    $env:DOLLYZOOM_INGEST_SECRET = "<你在第一步设置的 INGEST_SECRET>"
 
    python scripts/mt5_realtime_pusher.py `
@@ -104,10 +104,10 @@
 
 1. 打开 MT5 → **工具（Tools）→ 选项（Options）→ EA 交易（Expert Advisors）**：
    - 勾选 **允许列出 URL 的 WebRequest（Allow WebRequest for listed URL）**；
-   - 添加：`https://api.dollyzoom.top`（或你的 `workers.dev` 地址）。
+   - 添加：`https://dollyzoom-signal-api.dollyzoom-desk.workers.dev`（或后续绑定的自定义域名）。
 2. 将仓库中的 `mt5/DollyzoomSignalListener.mq5` 复制到 MT5 数据目录的 `MQL5/Experts/` 下，用 MetaEditor 编译（`F7`）。
 3. 拖到任意一个图表上，在 EA 输入参数（Inputs）中本地填写：
-   - `InpEndpointUrl`：`https://api.dollyzoom.top/api/ingest/event`
+   - `InpEndpointUrl`：`https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/api/ingest/event`（已预填为默认值）
    - `InpIngestSecret`：第一步设置的 `INGEST_SECRET`
    - `InpAccountLabel`：`Demo 60171469`（多账户各自填对应标签即可）
    - `InpHeartbeatSeconds`：`300`（每 5 分钟上报一次权益曲线点）
@@ -118,11 +118,12 @@
 ## 第四步：在网站前端开启实时轮询
 
 1. 在浏览器测试公开延迟接口：
-   `https://api.dollyzoom.top/public-feed.json`
+   `https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/public-feed.json`
    确认能看到账户数据，且最近 60 分钟内的新单已被服务端自动隐藏。
-2. 打开 `src/lib/site.ts`，将 `LIVE_FEED_URL` 改为你的公开接口地址：
+2. `src/lib/site.ts` 中的 `LIVE_FEED_URL` 已默认指向该公开延迟接口：
    ```ts
-   export const LIVE_FEED_URL = "https://api.dollyzoom.top/public-feed.json";
+   export const LIVE_FEED_URL =
+     "https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/public-feed.json";
    ```
 3. 顺手填入 `EXTERNAL_LINKS`（X 主页、Telegram 付费订阅链接、跟单入口），走 **PR → Squash and merge** 部署上线即可。
 
