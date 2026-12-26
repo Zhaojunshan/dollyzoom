@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { formatPlainPercent, formatSignedMoney, formatTime } from "@/lib/format.mjs";
-import { buildViewModel, parsePublished } from "@/lib/performanceFeed.mjs";
-import { browserPublicPath, SIGNAL_DELAY_MINUTES } from "@/lib/site";
+import { fetchPublishedData } from "@/lib/liveFeedClient";
+import { buildViewModel } from "@/lib/performanceFeed.mjs";
+import { LIVE_FEED_URL, LIVE_POLL_INTERVAL_MS, SIGNAL_DELAY_MINUTES } from "@/lib/site";
 
 type AccountView = ReturnType<typeof buildViewModel>;
 
@@ -14,24 +15,27 @@ export function HeroTelemetryCard() {
 
   useEffect(() => {
     let cancel = false;
-    (async () => {
-      try {
-        const feedRes = await fetch(browserPublicPath("/data/feed.json"), { cache: "no-store" });
-        if (!feedRes.ok) return;
-        const feed = await feedRes.json();
-        if (typeof feed.performancePath !== "string" || !feed.performancePath.startsWith("/")) return;
-        const dataRes = await fetch(browserPublicPath(feed.performancePath), { cache: "no-store" });
-        if (!dataRes.ok) return;
-        const parsed = parsePublished(await dataRes.json());
-        if (cancel || !parsed.ok) return;
+    const load = async () => {
+      const res = await fetchPublishedData("public");
+      if (cancel) return;
+      if (res.ok) {
         const now = Date.now();
-        setAccounts(parsed.accounts.map((item) => buildViewModel(item, now)));
-      } catch {
-        // Keep calm fallback state if snapshot is unreachable
-      } finally {
-        if (!cancel) setReady(true);
+        setAccounts(res.parsed.accounts.map((item) => buildViewModel(item, now)));
       }
-    })();
+      setReady(true);
+    };
+    void load();
+
+    if (LIVE_FEED_URL.trim()) {
+      const timer = window.setInterval(() => {
+        if (document.visibilityState === "visible") void load();
+      }, LIVE_POLL_INTERVAL_MS);
+      return () => {
+        cancel = true;
+        window.clearInterval(timer);
+      };
+    }
+
     return () => {
       cancel = true;
     };

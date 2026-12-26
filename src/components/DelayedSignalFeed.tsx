@@ -22,6 +22,16 @@ type Trade = {
   net: number;
 };
 
+type ActiveSignal = {
+  id: string;
+  symbol: string;
+  side: "buy" | "sell";
+  openTime: string;
+  openPrice: number;
+  sl: number | null;
+  tp: number | null;
+};
+
 function formatDuration(openTime: string, closeTime: string) {
   const start = Date.parse(openTime);
   const end = Date.parse(closeTime);
@@ -39,11 +49,13 @@ function formatDuration(openTime: string, closeTime: string) {
 export function DelayedSignalFeed({
   label,
   trades,
+  activeSignals = [],
   currency,
   timeZone,
 }: {
   label: string | null;
   trades: Trade[];
+  activeSignals?: ActiveSignal[];
   currency: string | null;
   timeZone: string | null;
 }) {
@@ -55,7 +67,7 @@ export function DelayedSignalFeed({
       .slice(0, expanded ? 12 : 6);
   }, [expanded, trades]);
 
-  if (recent.length === 0) return null;
+  if (recent.length === 0 && activeSignals.length === 0) return null;
 
   return (
     <section id="signals" className="panel scroll-mt-28 overflow-hidden sm:scroll-mt-20" aria-labelledby="delayed-signals-heading">
@@ -84,6 +96,43 @@ export function DelayedSignalFeed({
           </Link>
         </div>
       </div>
+
+      {activeSignals.length > 0 ? (
+        <div className="border-b border-card-border bg-accent-soft/35 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.11em] text-accent">
+              Active delayed signals · Opened ≥ {SIGNAL_DELAY_MINUTES}m ago ({activeSignals.length})
+            </p>
+            <span className="font-mono text-[10.5px] text-muted-soft">Entries &lt; {SIGNAL_DELAY_MINUTES}m withheld</span>
+          </div>
+          <ul className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {activeSignals.map((sig) => (
+              <li
+                key={sig.id}
+                className="rounded-[6px] border border-card-border bg-card px-3.5 py-2.5 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`badge ${sig.side === "buy" ? "badge-positive" : "badge-negative"}`}>
+                      {sig.side === "buy" ? "Buy" : "Sell"}
+                    </span>
+                    <span className="font-semibold text-foreground">{sig.symbol}</span>
+                  </div>
+                  <span className="badge badge-accent">Active +{SIGNAL_DELAY_MINUTES}m</span>
+                </div>
+                <div className="num mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-muted">
+                  <span>Entry {formatPrice(sig.openPrice)}</span>
+                  <span>SL {sig.sl != null ? formatPrice(sig.sl) : "—"}</span>
+                  <span>TP {sig.tp != null ? formatPrice(sig.tp) : "—"}</span>
+                </div>
+                <p className="num mt-1 text-[10.5px] text-muted-soft">
+                  Opened {formatTime(sig.openTime, timeZone)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[740px] text-left text-[13.5px]">

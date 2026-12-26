@@ -26,6 +26,17 @@ export const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
  */
 
 /**
+ * @typedef {object} DelayedActiveSignal
+ * @property {string} id
+ * @property {string} symbol
+ * @property {"buy" | "sell"} side
+ * @property {string} openTime
+ * @property {number} openPrice
+ * @property {number | null} sl
+ * @property {number | null} tp
+ */
+
+/**
  * @typedef {object} PerformanceFeed
  * @property {string} schemaVersion
  * @property {"unconnected" | "manual-static-export" | "demo" | "local-journal"} source
@@ -41,6 +52,7 @@ export const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
  * @property {string | null} equitySnapshotsNote
  * @property {{ id: string, time: string, type: "deposit" | "withdrawal", amount: number }[]} cashflows
  * @property {ClosedTrade[]} closedTrades
+ * @property {DelayedActiveSignal[]} [delayedActiveSignals]
  * @property {{ code: string, count: number }[]} warnings
  * @property {string[]} limits
  */
@@ -96,6 +108,7 @@ export const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
  * @property {{ available: boolean, reason: string | null, maxDrawdown: number | null, peak: number | null, points: { time: string, value: number }[], label: string }} realizedPnlDrawdown
  * @property {{ available: boolean, reason: string | null, rate: number | null, basis: string, gain: number | null }} dietz
  * @property {ViewTrade[]} trades
+ * @property {DelayedActiveSignal[]} activeSignals
  */
 
 const FORBIDDEN_KEYS = new Set([
@@ -246,6 +259,33 @@ function parseSnapshots(list) {
   return value;
 }
 
+function parseDelayedActiveSignals(list) {
+  if (list == null) return [];
+  if (!Array.isArray(list) || list.length > 200) return null;
+  const value = [];
+  for (const sig of list) {
+    if (!sig || typeof sig !== "object") return null;
+    if (typeof sig.id !== "string" || !sig.id || sig.id.length > 64) return null;
+    if (typeof sig.symbol !== "string" || !/^[A-Z0-9._]{1,24}$/.test(sig.symbol)) return null;
+    if (sig.side !== "buy" && sig.side !== "sell") return null;
+    if (!isIsoTime(sig.openTime)) return null;
+    if (typeof sig.openPrice !== "number" || !Number.isFinite(sig.openPrice) || sig.openPrice <= 0) return null;
+    const sl = finiteOrNull(sig.sl);
+    const tp = finiteOrNull(sig.tp);
+    if (!sl.ok || !tp.ok) return null;
+    value.push({
+      id: sig.id,
+      symbol: sig.symbol,
+      side: sig.side,
+      openTime: sig.openTime,
+      openPrice: sig.openPrice,
+      sl: sl.value,
+      tp: tp.value,
+    });
+  }
+  return value;
+}
+
 function parseWarnings(list) {
   if (!Array.isArray(list)) return null;
   const value = [];
@@ -333,10 +373,11 @@ export function parseFeed(input) {
   if (pointEquity.value != null && overview.equityAsOf == null) return invalid();
 
   const trades = parseTrades(input.closedTrades);
+  const delayedActiveSignals = parseDelayedActiveSignals(input.delayedActiveSignals);
   const cashflows = parseCashflows(input.cashflows);
   const snapshots = parseSnapshots(input.equitySnapshots);
   const warnings = parseWarnings(input.warnings ?? []);
-  if (!trades || !cashflows || !snapshots || !warnings) return invalid();
+  if (!trades || !delayedActiveSignals || !cashflows || !snapshots || !warnings) return invalid();
 
   if (input.source === "unconnected") {
     const empty =
@@ -386,6 +427,7 @@ export function parseFeed(input) {
       equitySnapshotsNote: typeof input.equitySnapshotsNote === "string" ? input.equitySnapshotsNote : null,
       cashflows,
       closedTrades: trades,
+      delayedActiveSignals,
       warnings: feedWarnings,
       limits,
     },
@@ -598,6 +640,7 @@ function emptyMetrics(feed, nowMs) {
       gain: null,
     },
     trades: [],
+    activeSignals: [],
   };
 }
 
@@ -659,5 +702,6 @@ export function buildViewModel(feed, nowMs = Date.now()) {
     realizedPnlDrawdown: buildPnlDrawdown(trades),
     dietz: buildDietz(feed, balanceSeries),
     trades: trades.map((trade) => ({ ...trade, net: tradeNet(trade) })),
+    activeSignals: Array.isArray(feed.delayedActiveSignals) ? feed.delayedActiveSignals : [],
   };
 }

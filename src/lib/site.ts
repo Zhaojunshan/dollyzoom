@@ -7,6 +7,15 @@ export const SITE_URL = "https://dollyzoom.top";
 export const SITE_NAME = "Trade Journal";
 export const SIGNAL_DELAY_MINUTES = 60;
 
+/**
+ * Optional Cloudflare Worker public delayed-feed endpoint, e.g.:
+ *   "https://api.dollyzoom.top/public-feed.json"
+ * Leave empty to read the bundled static /data/performance.json file without extra network calls.
+ * When set, the frontend polls every LIVE_POLL_INTERVAL_MS and falls back to /data/performance.json on error.
+ */
+export const LIVE_FEED_URL = "";
+export const LIVE_POLL_INTERVAL_MS = 60_000;
+
 /** Monthly subscription illustration figures (USD). Update here to reflect live plan pricing. */
 export const PLANNED_MONTHLY_USD = 49;
 export const COPY_MANAGEMENT_MONTHLY_USD = 149;

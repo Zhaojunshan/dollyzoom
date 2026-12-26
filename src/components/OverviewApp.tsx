@@ -8,8 +8,9 @@ import { MetricGrid } from "@/components/MetricGrid";
 import { SeriesChart } from "@/components/SeriesChart";
 import { TradeTable } from "@/components/TradeTable";
 import { formatAge, formatSignedMoney, formatTime } from "@/lib/format.mjs";
-import { buildViewModel, parsePublished } from "@/lib/performanceFeed.mjs";
-import { browserPublicPath } from "@/lib/site";
+import { fetchPublishedData } from "@/lib/liveFeedClient";
+import { buildViewModel } from "@/lib/performanceFeed.mjs";
+import { LIVE_FEED_URL, LIVE_POLL_INTERVAL_MS } from "@/lib/site";
 
 const DEMO_KEY = "tj.demo.v1";
 
@@ -51,6 +52,7 @@ export function OverviewApp() {
   const [accounts, setAccounts] = useState<ReturnType<typeof buildViewModel>[]>([]);
   const [accountIndex, setAccountIndex] = useState(0);
   const [setNote, setSetNote] = useState<string | null>(null);
+  const [viaLiveApi, setViaLiveApi] = useState(false);
   const model = accounts[accountIndex] ?? null;
 
   useEffect(() => {
@@ -69,39 +71,54 @@ export function OverviewApp() {
   useEffect(() => {
     if (mode === "pending") return;
     let cancel = false;
-    (async () => {
-      await Promise.resolve();
-      if (cancel) return;
-      setPhase("loading");
-      setAccounts([]);
-      setSetNote(null);
-      try {
-        const feedResponse = await fetch(browserPublicPath("/data/feed.json"), { cache: "no-store" });
-        if (!feedResponse.ok) throw new Error("feed");
-        const feed = await feedResponse.json();
-        const path = mode === "demo" ? feed.demoPath : feed.performancePath;
-        if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) throw new Error("path");
-        const dataResponse = await fetch(browserPublicPath(path), { cache: "no-store" });
-        if (!dataResponse.ok) throw new Error("data");
-        const parsed = parsePublished(await dataResponse.json());
+
+    const load = async (silent: boolean) => {
+      if (!silent) {
+        await Promise.resolve();
         if (cancel) return;
-        if (!parsed.ok) {
-          setPhase(parsed.error === "sensitive" ? "sensitive" : parsed.error === "local-only" ? "local-only" : "invalid");
-          return;
-        }
-        if (mode === "demo" && (parsed.kind !== "single" || parsed.accounts[0]?.source !== "demo")) {
-          setPhase("invalid");
-          return;
-        }
-        const now = Date.now();
-        setAccounts(parsed.accounts.map((item) => buildViewModel(item, now)));
-        setAccountIndex(0);
-        setSetNote(parsed.note);
-        setPhase("ready");
-      } catch {
-        if (!cancel) setPhase("error");
+        setPhase("loading");
+        setAccounts([]);
+        setSetNote(null);
       }
-    })();
+      const res = await fetchPublishedData(mode);
+      if (cancel) return;
+      if (!res.ok) {
+        if (!silent) {
+          setPhase(
+            res.error === "sensitive"
+              ? "sensitive"
+              : res.error === "local-only"
+                ? "local-only"
+                : res.error === "invalid"
+                  ? "invalid"
+                  : "error",
+          );
+        }
+        return;
+      }
+      const now = Date.now();
+      const nextAccounts = res.parsed.accounts.map((item) => buildViewModel(item, now));
+      setAccounts(nextAccounts);
+      setAccountIndex((current) => (current < nextAccounts.length ? current : 0));
+      setSetNote(res.parsed.note);
+      setViaLiveApi(res.viaLiveApi);
+      setPhase("ready");
+    };
+
+    void load(false);
+
+    if (mode === "public" && LIVE_FEED_URL.trim()) {
+      const timer = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          void load(true);
+        }
+      }, LIVE_POLL_INTERVAL_MS);
+      return () => {
+        cancel = true;
+        window.clearInterval(timer);
+      };
+    }
+
     return () => {
       cancel = true;
     };
@@ -186,6 +203,7 @@ export function OverviewApp() {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-semibold text-foreground">Published MT5 Strategy Tracks</p>
                   <span className="badge badge-warning">DEMO · Unverified</span>
+                  {viaLiveApi ? <span className="badge badge-positive">Auto-sync 60s</span> : null}
                 </div>
                 <p className="mt-1 max-w-xl text-[13px] leading-5 text-muted">
                   Switch between the two published DEMO snapshots to audit each delayed signal tape, balance curve, drawdown profile, and closed-trade book.
@@ -275,6 +293,7 @@ function Dashboard({ model }: { model: NonNullable<ReturnType<typeof buildViewMo
       <DelayedSignalFeed
         label={model.label}
         trades={model.trades}
+        activeSignals={model.activeSignals}
         currency={model.currency}
         timeZone={model.timezone}
       />
