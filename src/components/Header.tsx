@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { SIGNAL_DELAY_MINUTES, SITE_NAME } from "@/lib/site";
 
 const navLinks = [
@@ -26,9 +27,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-t-2 border-t-accent border-b border-card-border bg-white/94 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[5px] bg-foreground font-mono text-[11px] font-semibold tracking-wider text-white transition-colors duration-150 group-hover:bg-accent">
-            TJ
-          </span>
+          <BrandLogo className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
           <span className="flex items-center gap-2.5 whitespace-nowrap">
             <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{SITE_NAME}</span>
             <span className="hidden items-center gap-1.5 border-l border-card-border pl-2.5 font-mono text-[10.5px] uppercase tracking-[0.11em] text-muted-soft md:inline-flex">

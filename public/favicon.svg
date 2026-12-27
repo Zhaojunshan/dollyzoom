@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="Trade Journal icon">
+  <rect x="20" y="20" width="984" height="984" rx="184" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="26"/>
+  <g transform="translate(152 152) scale(0.70727)">
+    <path d="M0 19H812L642 222H500V744H268V222H0V19Z" fill="#0E162B"/>
+    <path d="M888 19H1018V694A305 305 0 0 1 713 999H0V796H595A118 118 0 0 0 713 678V222L888 19Z" fill="#134785"/>
+  </g>
+</svg>

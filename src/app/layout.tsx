@@ -41,6 +41,13 @@ export const metadata: Metadata = {
     "Audit our automated MT5 execution through a 1-hour delayed public signal tape, full closed-trade ledger, and drawdown curves. Subscribe for real-time signals or managed copy trading. Published accounts are DEMO and unverified.",
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: `${SITE_NAME} | 1-Hour Delayed MT5 Signals & Track Record`,
     description:
@@ -49,12 +56,21 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
+    images: [
+      {
+        url: "/og-card.jpg",
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} — 1-Hour Delayed MT5 Automated Trading Desk`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} | 1-Hour Delayed MT5 Signals & Track Record`,
     description:
       "Audit automated MT5 executions, closed trades, fees, and drawdown before subscribing to real-time signals or managed copy trading.",
+    images: ["/og-card.jpg"],
   },
   robots: { index: true, follow: true },
 };

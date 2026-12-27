@@ -9,9 +9,13 @@
   --card-subtle: #f1f4f8;
   --card-border: #dce2ea;
   --card-border-strong: #c4cedb;
-  --accent: #16488a;
-  --accent-hover: #10376b;
+  --navy: #081326;
+  --navy-deep: #050d1b;
+  --accent: #134785;
+  --accent-hover: #0e3565;
   --accent-soft: #ecf2fa;
+  --gold: #c8a25a;
+  --gold-soft: #e6cf9b;
   --positive: #0f6b4a;
   --positive-soft: #eaf6f0;
   --negative: #b4232c;
@@ -34,9 +38,13 @@
   --color-card-subtle: var(--card-subtle);
   --color-card-border: var(--card-border);
   --color-card-border-strong: var(--card-border-strong);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-positive: var(--positive);
   --color-positive-soft: var(--positive-soft);
   --color-negative: var(--negative);
@@ -178,6 +186,32 @@ select:focus {
   background: var(--card-subtle);
 }
 
+.btn-light {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: var(--navy);
+  box-shadow: 0 2px 10px rgba(2, 8, 20, 0.25);
+}
+
+.btn-light:hover:not(:disabled) {
+  border-color: #e2e8f0;
+  background: #f1f5f9;
+  box-shadow: 0 6px 18px rgba(2, 8, 20, 0.32);
+}
+
+.btn-dark-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(8, 19, 38, 0.54);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+}
+
+.btn-dark-ghost:hover:not(:disabled) {
+  border-color: rgba(230, 207, 155, 0.72);
+  background: rgba(14, 28, 54, 0.8);
+  color: #ffffff;
+}
+
 .panel {
   border: 1px solid var(--card-border);
   background: var(--card);
@@ -214,6 +248,15 @@ select:focus {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.kicker-gold {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
 }
 
 .badge {
