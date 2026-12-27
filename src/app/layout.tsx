@@ -56,12 +56,21 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
+    images: [
+      {
+        url: "/og-card.jpg",
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} — 1-Hour Delayed MT5 Automated Trading Desk`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} | 1-Hour Delayed MT5 Signals & Track Record`,
     description:
       "Audit automated MT5 executions, closed trades, fees, and drawdown before subscribing to real-time signals or managed copy trading.",
+    images: ["/og-card.jpg"],
   },
   robots: { index: true, follow: true },
 };

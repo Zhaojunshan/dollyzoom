@@ -78,74 +78,93 @@ const faqs = [
 
 export default function PricingPage() {
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12">
-      <header className="border-b border-card-border pb-8">
-        <p className="kicker">REAL-TIME SIGNALS · MANAGED COPY TRADING</p>
-        <h1 className="editorial-title mt-2.5 max-w-3xl text-4xl font-medium leading-[1.08] text-foreground sm:text-[2.85rem]">
-          Audit the delayed tape free. Subscribe when the edge speaks for itself.
-        </h1>
-        <p className="mt-3.5 max-w-[65ch] text-[15.5px] leading-7 text-muted">
-          Every closed trade, commission, swap, and equity drawdown point is open for inspection with a {SIGNAL_DELAY_MINUTES}-minute public lag. Upgrade to zero-delay MT5 signal alerts or hands-free managed copy trading for a flat monthly fee.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2.5">
-          <Link href="/#signals" className="btn btn-ghost">
-            Inspect 1-hour delayed tape
-          </Link>
-          <Link href="/tools/#size" className="btn btn-ghost">
-            Calculate position risk
-          </Link>
+    <main id="main" className="flex-1">
+      <header className="relative overflow-hidden border-b border-navy/25 bg-navy-deep text-white">
+        <img
+          src="/images/gold-candles.webp"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover object-right opacity-65"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#050d1b]/95 via-[#081326]/86 to-[#081326]/45"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-gold/80 via-accent to-transparent"
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-11 sm:px-6 sm:py-14">
+          <p className="kicker-gold">REAL-TIME SIGNALS · MANAGED COPY TRADING</p>
+          <h1 className="editorial-title mt-2.5 max-w-3xl text-4xl font-medium leading-[1.08] text-white sm:text-[2.85rem]">
+            Audit the delayed tape free. Subscribe when the edge speaks for itself.
+          </h1>
+          <p className="mt-3.5 max-w-[65ch] text-[15.5px] leading-7 text-slate-200/90">
+            Every closed trade, commission, swap, and equity drawdown point is open for inspection with a {SIGNAL_DELAY_MINUTES}-minute public lag. Upgrade to zero-delay MT5 signal alerts or hands-free managed copy trading for a flat monthly fee.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Link href="/#signals" className="btn btn-light">
+              Inspect 1-hour delayed tape
+            </Link>
+            <Link href="/tools/#size" className="btn btn-dark-ghost">
+              Calculate position risk
+            </Link>
+          </div>
         </div>
       </header>
 
-      <section className="mt-9" aria-label="Subscription tiers">
-        <PricingTiers />
-      </section>
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <section aria-label="Subscription tiers">
+          <PricingTiers />
+        </section>
 
-      <section className="mt-12" aria-labelledby="compare-heading">
-        <h2 id="compare-heading" className="editorial-title text-2xl font-medium text-foreground">
-          Plan comparison
-        </h2>
-        <div className="panel mt-4 overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-sm">
-            <caption className="sr-only">Detailed feature comparison across tiers</caption>
-            <thead className="border-b border-card-border bg-card-subtle font-mono text-[10.5px] uppercase tracking-[0.09em] text-muted-soft">
-              <tr>
-                <th scope="col" className="px-5 py-3.5 font-medium">Feature</th>
-                <th scope="col" className="px-4 py-3.5 font-medium">Delayed Audit ($0)</th>
-                <th scope="col" className="px-4 py-3.5 font-medium text-accent">Real-Time Signals (${PLANNED_MONTHLY_USD}/mo)</th>
-                <th scope="col" className="px-5 py-3.5 font-medium text-foreground">Managed Copy (${COPY_MANAGEMENT_MONTHLY_USD}/mo)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-card-border bg-card">
-              {comparisonRows.map(([feature, freeCol, signalCol, copyCol]) => (
-                <tr key={feature} className="align-top transition-colors hover:bg-card-subtle/50">
-                  <th scope="row" className="px-5 py-3.5 font-semibold text-foreground">{feature}</th>
-                  <td className="px-4 py-3.5 text-muted">{freeCol}</td>
-                  <td className="px-4 py-3.5 font-medium text-foreground">{signalCol}</td>
-                  <td className="px-5 py-3.5 font-medium text-foreground">{copyCol}</td>
+        <section className="mt-12" aria-labelledby="compare-heading">
+          <h2 id="compare-heading" className="editorial-title text-2xl font-medium text-foreground">
+            Plan comparison
+          </h2>
+          <div className="panel mt-4 overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <caption className="sr-only">Detailed feature comparison across tiers</caption>
+              <thead className="border-b border-card-border bg-card-subtle font-mono text-[10.5px] uppercase tracking-[0.09em] text-muted-soft">
+                <tr>
+                  <th scope="col" className="px-5 py-3.5 font-medium">Feature</th>
+                  <th scope="col" className="px-4 py-3.5 font-medium">Delayed Audit ($0)</th>
+                  <th scope="col" className="px-4 py-3.5 font-medium text-accent">Real-Time Signals (${PLANNED_MONTHLY_USD}/mo)</th>
+                  <th scope="col" className="px-5 py-3.5 font-medium text-foreground">Managed Copy (${COPY_MANAGEMENT_MONTHLY_USD}/mo)</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-card-border bg-card">
+                {comparisonRows.map(([feature, freeCol, signalCol, copyCol]) => (
+                  <tr key={feature} className="align-top transition-colors hover:bg-card-subtle/50">
+                    <th scope="row" className="px-5 py-3.5 font-semibold text-foreground">{feature}</th>
+                    <td className="px-4 py-3.5 text-muted">{freeCol}</td>
+                    <td className="px-4 py-3.5 font-medium text-foreground">{signalCol}</td>
+                    <td className="px-5 py-3.5 font-medium text-foreground">{copyCol}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      <section className="mt-12" aria-labelledby="faq-heading">
-        <h2 id="faq-heading" className="editorial-title text-2xl font-medium text-foreground">
-          Before you subscribe
-        </h2>
-        <div className="mt-4 divide-y divide-card-border border-y border-card-border">
-          {faqs.map((item) => (
-            <div key={item.q} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
-              <h3 className="text-sm font-semibold text-foreground md:col-span-5">{item.q}</h3>
-              <p className="text-sm leading-6 text-muted md:col-span-7">{item.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="mt-12" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" className="editorial-title text-2xl font-medium text-foreground">
+            Before you subscribe
+          </h2>
+          <div className="mt-4 divide-y divide-card-border border-y border-card-border">
+            {faqs.map((item) => (
+              <div key={item.q} className="grid gap-2 py-5 md:grid-cols-12 md:gap-8">
+                <h3 className="text-sm font-semibold text-foreground md:col-span-5">{item.q}</h3>
+                <p className="text-sm leading-6 text-muted md:col-span-7">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      <div className="mt-10">
-        <Disclosure />
+        <div className="mt-10">
+          <Disclosure />
+        </div>
       </div>
     </main>
   );

@@ -64,7 +64,11 @@ const tiers = [
   },
 ] as const;
 
-export function PricingTiers() {
+type PricingTiersProps = {
+  surface?: "light" | "dark";
+};
+
+export function PricingTiers({ surface = "light" }: PricingTiersProps) {
   const [pendingNotice, setPendingNotice] = useState<{ plan: string; message: string } | null>(null);
 
   function toggleNotice(plan: string, message: string) {
@@ -77,8 +81,10 @@ export function PricingTiers() {
         {tiers.map((tier) => (
           <article
             key={tier.id}
-            className={`panel flex flex-col justify-between overflow-hidden transition-shadow duration-150 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] ${
-              tier.featured ? "border-2 border-accent" : ""
+            className={`panel flex flex-col justify-between overflow-hidden transition-shadow duration-150 hover:shadow-[0_14px_34px_rgba(8,19,38,0.14)] ${
+              tier.featured
+                ? "border-t-[3px] border-t-gold border-x border-b border-accent/60 shadow-[0_12px_32px_rgba(8,19,38,0.16)]"
+                : ""
             }`}
           >
             <div>
@@ -185,7 +191,7 @@ export function PricingTiers() {
       {pendingNotice ? (
         <div
           role="status"
-          className="panel-subtle flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-accent px-4 py-3 text-xs leading-5 text-foreground sm:px-5"
+          className="panel flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-gold px-4 py-3 text-xs leading-5 text-foreground shadow-md sm:px-5"
         >
           <p>{pendingNotice.message}</p>
           <button
@@ -198,7 +204,11 @@ export function PricingTiers() {
         </div>
       ) : null}
 
-      <p className="text-xs leading-5 text-muted-soft">
+      <p
+        className={`text-xs leading-5 ${
+          surface === "dark" ? "text-slate-300/85" : "text-muted-soft"
+        }`}
+      >
         Management and subscription fees cover software signal delivery and technical copy-trading maintenance only. No profit guarantee. Published records on this site currently show unverified DEMO snapshots so anyone can audit execution mechanics first.
       </p>
     </div>

@@ -49,7 +49,10 @@ export function HeroTelemetryCard() {
     .at(-1);
 
   return (
-    <aside aria-label="Automated desk telemetry" className="panel overflow-hidden shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
+    <aside
+      aria-label="Automated desk telemetry"
+      className="panel overflow-hidden border-white/20 shadow-[0_22px_52px_rgba(2,8,20,0.42)]"
+    >
       <div className="flex items-center justify-between gap-2 border-b border-card-border bg-card-subtle px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <span className="status-beacon inline-block h-2 w-2 shrink-0 rounded-full bg-positive" aria-hidden="true" />
