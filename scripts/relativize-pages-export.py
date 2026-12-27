@@ -20,6 +20,8 @@ def main() -> None:
         prefix = "./" if depth == 0 else "../" * depth
         text = path.read_text()
         updated = text.replace('"/favicon.ico', f'"{prefix}favicon.ico')
+        updated = updated.replace('"/favicon.svg', f'"{prefix}favicon.svg')
+        updated = updated.replace('"/apple-touch-icon.png', f'"{prefix}apple-touch-icon.png')
         if depth:
             updated = updated.replace('"./_next/', f'"{prefix}_next/')
             # The turbopack runtime prefixes chunk ids with "./_next/", then

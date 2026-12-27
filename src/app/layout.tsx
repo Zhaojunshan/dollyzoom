@@ -41,6 +41,13 @@ export const metadata: Metadata = {
     "Audit our automated MT5 execution through a 1-hour delayed public signal tape, full closed-trade ledger, and drawdown curves. Subscribe for real-time signals or managed copy trading. Published accounts are DEMO and unverified.",
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: `${SITE_NAME} | 1-Hour Delayed MT5 Signals & Track Record`,
     description:

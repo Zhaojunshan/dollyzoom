@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { EXTERNAL_LINKS, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export function Footer() {
@@ -9,9 +10,7 @@ export function Footer() {
         <div className="grid gap-8 text-sm sm:grid-cols-12">
           <div className="space-y-3 sm:col-span-5">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[5px] bg-foreground font-mono text-[10px] font-semibold tracking-wider text-white">
-                TJ
-              </span>
+              <BrandLogo className="h-7 w-7 shrink-0" />
               <p className="font-semibold tracking-[-0.01em] text-foreground">{SITE_NAME}</p>
             </div>
             <p className="max-w-sm text-[13.5px] leading-6 text-muted">
