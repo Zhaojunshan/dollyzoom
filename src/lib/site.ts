@@ -15,8 +15,8 @@ export const LIVE_FEED_URL = "https://api.dollyzoom.top/public-feed.json";
 export const LIVE_POLL_INTERVAL_MS = 60_000;
 
 /** Monthly subscription illustration figures (USD). Update here to reflect live plan pricing. */
-export const PLANNED_MONTHLY_USD = 49;
-export const COPY_MANAGEMENT_MONTHLY_USD = 149;
+export const PLANNED_MONTHLY_USD = 19;
+export const COPY_MANAGEMENT_MONTHLY_USD = 99;
 
 /**
  * External conversion destinations (replace empty strings with your live HTTPS URLs when ready).
