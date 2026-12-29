@@ -11,8 +11,7 @@ export const SIGNAL_DELAY_MINUTES = 60;
  * Cloudflare Worker public delayed-feed endpoint (server-enforced 60m delay).
  * The frontend polls every LIVE_POLL_INTERVAL_MS and falls back to /data/performance.json on error.
  */
-export const LIVE_FEED_URL =
-  "https://dollyzoom-signal-api.dollyzoom-desk.workers.dev/public-feed.json";
+export const LIVE_FEED_URL = "https://api.dollyzoom.top/public-feed.json";
 export const LIVE_POLL_INTERVAL_MS = 60_000;
 
 /** Monthly subscription illustration figures (USD). Update here to reflect live plan pricing. */

@@ -1,6 +1,11 @@
 name = "dollyzoom-signal-api"
 main = "src/index.mjs"
-compatibility_date = "2026-12-26"
+compatibility_date = "2026-12-29"
+workers_dev = true
+
+[[routes]]
+pattern = "api.dollyzoom.top"
+custom_domain = true
 
 [[kv_namespaces]]
 binding = "SIGNALS_KV"
