@@ -99,6 +99,8 @@ export const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
  * @property {number | null} grossProfit
  * @property {number | null} fees
  * @property {number | null} cashflowNet
+ * @property {number | null} startingBalance
+ * @property {{ time: string, type: string, amount: number }[]} cashflows
  * @property {number | null} pointBalance
  * @property {number | null} pointEquity
  * @property {number | null} reconstructedBalance
@@ -605,6 +607,8 @@ function emptyMetrics(feed, nowMs) {
     cashflowNet: null,
     pointBalance: null,
     pointEquity: null,
+    startingBalance: null,
+    cashflows: [],
     reconstructedBalance: null,
     balanceMismatch: null,
     balanceSeries: {
@@ -695,6 +699,8 @@ export function buildViewModel(feed, nowMs = Date.now()) {
     cashflowNet,
     pointBalance,
     pointEquity: feed.overview.equity,
+    startingBalance: feed.startingBalance,
+    cashflows: feed.cashflows,
     reconstructedBalance,
     balanceMismatch,
     balanceSeries,
