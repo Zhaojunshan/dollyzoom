@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import { BreakdownPanel } from "@/components/BreakdownPanel";
 import { DelayedSignalFeed } from "@/components/DelayedSignalFeed";
 import { MetricGrid } from "@/components/MetricGrid";
-import { SeriesChart } from "@/components/SeriesChart";
+import { PerformanceChartPanel } from "@/components/PerformanceChartPanel";
+import { PeriodStatsPanel } from "@/components/PeriodStatsPanel";
 import { TradeTable } from "@/components/TradeTable";
-import { formatAge, formatSignedMoney, formatTime } from "@/lib/format.mjs";
+import { formatAge, formatTime } from "@/lib/format.mjs";
 import { fetchPublishedData } from "@/lib/liveFeedClient";
 import { buildViewModel } from "@/lib/performanceFeed.mjs";
 import { LIVE_FEED_URL, LIVE_POLL_INTERVAL_MS } from "@/lib/site";
@@ -343,79 +344,21 @@ function Dashboard({ model }: { model: NonNullable<ReturnType<typeof buildViewMo
         </p>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-5">
-        <div className="xl:col-span-3">
-          <SeriesChart
-            title="Balance and equity"
-            description="The blue line is realized balance, and only if the file includes a starting balance. Gold marks are the supplied equity snapshots. The path between snapshots is unknown, and no equity is drawn between those readings. Without snapshots there is no equity series, and a balance drop is not called equity drawdown."
-            currency={model.currency}
-            timeZone={model.timezone}
-            empty={
-              model.status === "unconnected"
-                ? "Unconnected, so no curve is drawn."
-                : "A balance or equity curve cannot be drawn. Balance needs a starting balance. Equity needs at least two snapshots. Unknown is not drawn as zero."
-            }
-            series={[
-              model.balanceSeries.available
-                ? { id: "balance", label: "Realized balance", color: "#16488a", points: model.balanceSeries.points }
-                : { id: "balance", label: "Realized balance", color: "#16488a", points: [] },
-              model.equitySeries.points.length
-                ? { id: "equity", label: "Equity snapshots", color: "#b7791f", points: model.equitySeries.points }
-                : { id: "equity", label: "Equity snapshots", color: "#b7791f", points: [] },
-            ]}
-          />
-        </div>
-        <aside className="panel flex flex-col justify-between p-5 text-[13.5px] leading-6 xl:col-span-2">
-          <div>
-            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.13em] text-muted-soft">
-              Chart methodology
-            </p>
-            <h3 className="editorial-title mt-1.5 text-xl font-medium text-foreground">
-              Why the two lines can differ
-            </h3>
-            <p className="mt-3 text-muted">
-              Realized balance moves only when a trade closes or cash moves in or out. Equity also includes the floating result of open positions. Deals alone leave that path unknown.
-            </p>
-            {model.equitySnapshotsNote ? (
-              <div className="mt-4 rounded-[6px] border border-card-border bg-card-subtle/70 px-3.5 py-3 text-[13px] leading-5 text-foreground">
-                {model.equitySnapshotsNote}
-              </div>
-            ) : null}
-          </div>
-          <div className="mt-5 border-t border-card-border pt-4 text-[13px] text-muted">
-            {model.balanceSeries.available ? (
-              <p>
-                The balance drop from its high is{" "}
-                <span className="num font-semibold text-foreground">
-                  {formatSignedMoney(model.balanceSeries.maxDrop, model.currency)}
-                </span>
-                , including cash flows. A withdrawal lowers balance, so this number is not a drawdown statistic.
-              </p>
-            ) : (
-              <p>
-                Realized balance curve:{" "}
-                {model.balanceSeries.reason === "unconnected" ? "unconnected" : "starting balance or time is missing"}.
-              </p>
-            )}
-          </div>
-        </aside>
-      </div>
-
-      <SeriesChart
-        title="Cumulative realized P&L"
-        description="Closed net P&L added up over time. It starts at zero, excludes cash flows, and is not an equity curve."
+      <PerformanceChartPanel
+        balancePoints={model.balanceSeries.available ? model.balanceSeries.points : []}
+        equityPoints={model.equitySeries.points}
+        pnlPoints={model.realizedPnlDrawdown.points}
+        startingBalance={model.startingBalance}
+        maxBalanceDrop={model.balanceSeries.available ? model.balanceSeries.maxDrop : null}
+        maxPnlDrawdown={model.realizedPnlDrawdown.available ? model.realizedPnlDrawdown.maxDrawdown : null}
+        dietzRate={model.dietz.available ? model.dietz.rate : null}
         currency={model.currency}
         timeZone={model.timezone}
-        empty="There are no closed trades, or none have been published, so this cumulative line is absent."
-        series={[
-          {
-            id: "pnl",
-            label: "Cumulative net P&L",
-            color: "#0f6b4a",
-            points: model.realizedPnlDrawdown.points,
-          },
-        ]}
+        equitySnapshotsNote={model.equitySnapshotsNote}
+        status={model.status}
       />
+
+      <PeriodStatsPanel model={model} />
 
       {model.warnings.length ? (
         <div className="panel-subtle border-l-2 border-l-warning-bar px-4 py-3.5 text-[13px] leading-6 sm:px-5">

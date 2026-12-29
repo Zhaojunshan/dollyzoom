@@ -69,7 +69,9 @@ export function HeroTelemetryCard() {
           <p className="num mt-1 text-2xl font-semibold text-foreground">
             {ready && totalTrades > 0 ? totalTrades.toLocaleString("en-US") : "—"}
           </p>
-          <p className="mt-0.5 text-[11.5px] text-muted">Across {accounts.length || 2} MT5 DEMO feeds</p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            Across {accounts.length || 1} MT5 DEMO {(accounts.length || 1) === 1 ? "feed" : "feeds"}
+          </p>
         </div>
         <div className="px-4 py-3.5">
           <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-soft">Public feed latency</p>

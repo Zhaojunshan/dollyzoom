@@ -51,8 +51,8 @@ export function BreakdownPanel({ view }: { view: View }) {
             </p>
           </div>
 
-          <div className="grid items-start gap-5 lg:grid-cols-2">
-            <div className="max-w-full overflow-x-auto rounded-[6px] border border-card-border">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+            <div className="min-w-0 max-w-full overflow-x-auto rounded-[6px] border border-card-border">
               <table className="w-full text-left text-[13px]">
                 <caption className="border-b border-card-border bg-card-subtle/60 px-3.5 py-2 text-left font-mono text-[11px] text-muted">
                   By symbol · Time zone: {breakdown.zoneLabel}
@@ -93,7 +93,7 @@ export function BreakdownPanel({ view }: { view: View }) {
             </div>
 
             {breakdown.months.length ? (
-              <div className="max-w-full overflow-x-auto rounded-[6px] border border-card-border">
+              <div className="min-w-0 max-w-full overflow-x-auto rounded-[6px] border border-card-border">
                 <table className="w-full text-left text-[13px]">
                   <caption className="border-b border-card-border bg-card-subtle/60 px-3.5 py-2 text-left font-mono text-[11px] text-muted">
                     By close month · {breakdown.zoneLabel}
