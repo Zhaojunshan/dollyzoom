@@ -487,8 +487,12 @@ export function diffSnapshotAlerts(previousAccount, nextAccount, sentIdsList = [
   const label = nextAccount.account.label;
   const alerts = [];
 
-  // Bootstrap guard: on the very first ingest for an account, seed seen keys without spamming old history.
-  if (!previousAccount) {
+  // Bootstrap guard: on first ingest or when upgrading an event-only stub (0 closed trades)
+  // via bulk historical backfill, seed seen keys without spamming old history to Telegram.
+  if (
+    !previousAccount ||
+    ((previousAccount.closedTrades?.length ?? 0) === 0 && (nextAccount.closedTrades?.length ?? 0) > 3)
+  ) {
     for (const sig of nextAccount.activeSignals ?? []) {
       sentSet.add(`open:${label}:${sig.id}`);
     }
