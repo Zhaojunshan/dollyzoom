@@ -243,6 +243,105 @@ test("worker enforces 60-minute public delay while dispatching 0-delay Telegram 
   assert.equal(pubAfter.accounts[0].delayedActiveSignals.some((s) => s.id === "ea-sig-99"), true);
 });
 
+test("historical backfill after equity_heartbeat preserves prior equity points and suppresses Telegram spam", async () => {
+  const kv = makeMemoryKv();
+  const telegramCalls = [];
+  const fakeNow = Date.parse("2026-12-29T16:00:00Z");
+
+  const worker = createWorkerHandler({
+    nowFn: () => fakeNow,
+    fetchImpl: async (url, init) => {
+      telegramCalls.push({ url, body: JSON.parse(init.body) });
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    },
+  });
+
+  const env = {
+    SIGNALS_KV: kv,
+    PUBLIC_DELAY_MINUTES: "60",
+    ALLOWED_ORIGINS: "https://dollyzoom.top",
+    INGEST_SECRET: "test-ingest-secret-xyz",
+    TELEGRAM_BOT_TOKEN: "12345:FAKE_TEST_BOT_TOKEN",
+    TELEGRAM_CHAT_ID: "-1001234567890",
+  };
+
+  // 1. Account first appears from an EA equity_heartbeat (0 closed trades)
+  const hbRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/ingest/event", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer test-ingest-secret-xyz",
+      },
+      body: JSON.stringify({
+        eventType: "equity_heartbeat",
+        accountLabel: "Demo 60174450",
+        accountClass: "demo",
+        currency: "USD",
+        time: "2026-12-29T12:00:00Z",
+        balance: 104900,
+        equity: 104900,
+      }),
+    }),
+    env,
+  );
+  assert.equal(hbRes.status, 200);
+
+  // 2. EA v1.02 startup backfill sends 5 historical closed trades + 1 new equity snapshot
+  const backfillTrades = Array.from({ length: 5 }, (_, idx) => ({
+    id: `closed-${idx + 1}`,
+    symbol: "XAUUSD",
+    side: "buy",
+    volume: 1.0,
+    openTime: `2026-12-2${idx + 1}T08:00:00Z`,
+    closeTime: `2026-12-2${idx + 1}T09:00:00Z`,
+    openPrice: 3600,
+    closePrice: 3610,
+    profit: 1000,
+    commission: -5,
+    swap: 0,
+    partialCloses: 1,
+    note: null,
+  }));
+
+  const bfRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/ingest/snapshot", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer test-ingest-secret-xyz",
+      },
+      body: JSON.stringify({
+        schemaVersion: "1",
+        source: "manual-static-export",
+        asOf: "2026-12-29T13:00:00Z",
+        timezone: "UTC",
+        currency: "USD",
+        account: { class: "demo", verified: false, label: "Demo 60174450" },
+        startingBalance: 100000,
+        startingBalanceTime: "2026-12-20T00:00:00Z",
+        overview: { balance: 104975, equity: 104975, balanceAsOf: "2026-12-29T13:00:00Z", equityAsOf: "2026-12-29T13:00:00Z" },
+        equitySnapshots: [{ time: "2026-12-29T13:00:00Z", equity: 104975, balance: 104975 }],
+        cashflows: [],
+        closedTrades: backfillTrades,
+        activeSignals: [],
+      }),
+    }),
+    env,
+  );
+  assert.equal(bfRes.status, 200);
+  const bfJson = await bfRes.json();
+  assert.equal(bfJson.alertsTriggered, 0);
+  assert.equal(telegramCalls.length, 0);
+
+  // Public feed at 16:00Z (>60m later) must contain BOTH equity points (12:00Z preserved + 13:00Z) and all 5 trades
+  const pubRes = await worker.fetch(new Request("https://api.dollyzoom.top/public-feed.json"), env);
+  const pub = await pubRes.json();
+  assert.equal(pub.accounts[0].closedTrades.length, 5);
+  assert.equal(pub.accounts[0].equitySnapshots.length, 2);
+  assert.equal(pub.accounts[0].startingBalance, 100000);
+});
+
 test("telegram formatter escapes HTML and formats closed net P&L cleanly", () => {
   const msg = formatTelegramAlert({
     eventType: "signal_close",

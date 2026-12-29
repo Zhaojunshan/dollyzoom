@@ -198,6 +198,19 @@ export function createWorkerHandler(deps = {}) {
         for (const account of sanitized) {
           const label = account.account.label;
           const prev = state.accounts[label] ?? null;
+          // Preserve previously accumulated periodic equity snapshots when a snapshot backfill arrives.
+          if (prev && Array.isArray(prev.equitySnapshots) && prev.equitySnapshots.length > 0) {
+            const byTime = new Map();
+            for (const pt of prev.equitySnapshots) {
+              if (pt && typeof pt.time === "string") byTime.set(pt.time, pt);
+            }
+            for (const pt of account.equitySnapshots ?? []) {
+              if (pt && typeof pt.time === "string") byTime.set(pt.time, pt);
+            }
+            account.equitySnapshots = [...byTime.values()]
+              .sort((a, b) => Date.parse(a.time) - Date.parse(b.time))
+              .slice(-4000);
+          }
           const diff = diffSnapshotAlerts(prev, account, sentIds);
           sentIds = diff.nextSentIds;
           pendingAlerts.push(...diff.alerts);
