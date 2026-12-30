@@ -26,9 +26,9 @@ export const EXTERNAL_LINKS = {
   /** Public X (Twitter) profile for daily execution recaps */
   xProfile: "https://x.com/cc32014",
   /** External checkout or member channel URL for real-time MT5 signal alerts */
-  signalSubscription: "",
+  signalSubscription: "https://whop.com/dollyzoom/real-time-mt5-signals/",
   /** External onboarding or signal-copy URL for managed MT5 copy trading */
-  copyTrading: "",
+  copyTrading: "https://t.me/dollyzoom_desk",
   /** Optional public community channel (Telegram / Discord) for delayed recap updates */
   community: "",
 } as const;

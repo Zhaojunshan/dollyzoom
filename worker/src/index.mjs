@@ -102,14 +102,28 @@ async function saveSentIds(env, sentIds) {
   await env.SIGNALS_KV.put(KV_SENT_KEY, JSON.stringify(sentIds.slice(-500)));
 }
 
+function parseTelegramAccountFilter(env) {
+  const raw = (env.TELEGRAM_ACCOUNT_FILTER || "").trim();
+  if (!raw) return null;
+  const list = raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return list.length ? new Set(list) : null;
+}
+
 async function dispatchTelegramAlerts(env, alerts, fetchImpl = fetch) {
   const botToken = (env.TELEGRAM_BOT_TOKEN || "").trim();
   const chatId = (env.TELEGRAM_CHAT_ID || "").trim();
-  if (!botToken || !chatId || !alerts.length) {
+  const filterSet = parseTelegramAccountFilter(env);
+  const filteredAlerts = filterSet
+    ? alerts.filter((a) => filterSet.has(a.accountLabel))
+    : alerts;
+  if (!botToken || !chatId || !filteredAlerts.length) {
     return { sent: 0, skipped: alerts.length };
   }
   let sent = 0;
-  for (const alert of alerts) {
+  for (const alert of filteredAlerts) {
     const text = formatTelegramAlert(alert);
     const res = await fetchImpl(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
@@ -141,12 +155,14 @@ export function createWorkerHandler(deps = {}) {
 
       if (request.method === "GET" && url.pathname === "/health") {
         const state = await loadState(env);
+        const filterSet = parseTelegramAccountFilter(env);
         return jsonResponse(
           {
             ok: true,
             delayMinutes,
             accountsStored: state.order.length,
             telegramConfigured: Boolean((env.TELEGRAM_BOT_TOKEN || "").trim() && (env.TELEGRAM_CHAT_ID || "").trim()),
+            telegramAccountFilter: filterSet ? [...filterSet] : null,
           },
           200,
           request,
@@ -189,6 +205,58 @@ export function createWorkerHandler(deps = {}) {
             accounts: orderedAccounts,
           },
           200,
+          request,
+          env,
+          { "Cache-Control": "no-store" },
+        );
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/admin/test-telegram") {
+        const expected = (env.INGEST_SECRET || "").trim();
+        const provided = readBearer(request);
+        if (!expected || !constantTimeEqual(provided, expected)) {
+          return jsonResponse({ ok: false, error: "unauthorized" }, 401, request, env, {
+            "Cache-Control": "no-store",
+          });
+        }
+        const botToken = (env.TELEGRAM_BOT_TOKEN || "").trim();
+        const chatId = (env.TELEGRAM_CHAT_ID || "").trim();
+        if (!botToken || !chatId) {
+          return jsonResponse({ ok: false, error: "telegram-not-configured" }, 400, request, env, {
+            "Cache-Control": "no-store",
+          });
+        }
+        const nowIso = new Date(nowFn()).toISOString().replace(/\.\d{3}Z$/, "Z");
+        const text = [
+          "🔔 <b>TRADE JOURNAL · LIVE SIGNAL CHANNEL CONNECTED</b>",
+          "Zero-delay MT5 signal delivery from <code>api.dollyzoom.top</code> is now active.",
+          `Verified at (UTC): <code>${nowIso}</code>`,
+          "<i>Public site dollyzoom.top remains 60-minute delayed. Not financial advice.</i>",
+        ].join("\n");
+        const res = await fetchImpl(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text,
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+          }),
+        });
+        let tgBody = null;
+        try {
+          tgBody = await res.json();
+        } catch {
+          tgBody = null;
+        }
+        return jsonResponse(
+          {
+            ok: res.ok && Boolean(tgBody?.ok),
+            telegramStatus: res.status,
+            messageId: tgBody?.result?.message_id ?? null,
+            description: tgBody?.description ?? null,
+          },
+          res.ok ? 200 : 502,
           request,
           env,
           { "Cache-Control": "no-store" },
