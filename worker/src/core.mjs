@@ -552,46 +552,95 @@ export function diffSnapshotAlerts(previousAccount, nextAccount, sentIdsList = [
 }
 
 /**
- * Enforce strict server-side delay cutoff (default 60 minutes).
+ * Enforce strict server-side delay cutoff (default 60 minutes) and optional per-account display start date.
  * Nothing newer than `nowMs - delayMinutes * 60_000` can ever leave the public endpoint.
+ * When `displaySinceIso` is provided, earlier closed P&L and cashflows are folded into the window's
+ * opening balance so reconstructed balance reconciles exactly with real account balance.
  */
-export function filterAccountForPublicDelay(account, nowMs, delayMinutes = 60) {
+export function filterAccountForPublicDelay(account, nowMs, delayMinutes = 60, displaySinceIso = null) {
   const cutoffMs = nowMs - Math.max(0, Number(delayMinutes) || 60) * 60_000;
   const cutoffIso = new Date(cutoffMs).toISOString().replace(/\.\d{3}Z$/, "Z");
 
-  const delayedTrades = (account.closedTrades ?? [])
+  const parsedSinceMs = typeof displaySinceIso === "string" && displaySinceIso.trim()
+    ? Date.parse(displaySinceIso.trim())
+    : NaN;
+  const hasSince = Number.isFinite(parsedSinceMs);
+  const sinceIso = hasSince ? new Date(parsedSinceMs).toISOString().replace(/\.\d{3}Z$/, "Z") : null;
+
+  const eligibleTrades = (account.closedTrades ?? [])
     .filter((trade) => Date.parse(trade.closeTime) <= cutoffMs)
-    .sort((a, b) => Date.parse(a.closeTime) - Date.parse(b.closeTime) || a.symbol.localeCompare(b.symbol))
-    .map((trade, index) => ({
-      ...trade,
-      id: `closed-${index + 1}`,
-    }));
+    .sort((a, b) => Date.parse(a.closeTime) - Date.parse(b.closeTime) || a.symbol.localeCompare(b.symbol));
+
+  const eligibleCashflows = (account.cashflows ?? [])
+    .filter((cf) => Date.parse(cf.time) <= cutoffMs)
+    .sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+
+  let effectiveStartingBalance = account.startingBalance ?? null;
+  let effectiveStartingBalanceTime = account.startingBalanceTime ?? null;
+
+  let windowTrades = eligibleTrades;
+  let windowCashflows = eligibleCashflows;
+
+  if (hasSince) {
+    let priorTradeNet = 0;
+    windowTrades = [];
+    for (const trade of eligibleTrades) {
+      if (Date.parse(trade.closeTime) < parsedSinceMs) {
+        priorTradeNet += trade.profit + trade.commission + trade.swap;
+      } else {
+        windowTrades.push(trade);
+      }
+    }
+
+    let priorCashflowNet = 0;
+    windowCashflows = [];
+    for (const cf of eligibleCashflows) {
+      if (Date.parse(cf.time) < parsedSinceMs) {
+        priorCashflowNet += cf.type === "withdrawal" ? -cf.amount : cf.amount;
+      } else {
+        windowCashflows.push(cf);
+      }
+    }
+
+    if (effectiveStartingBalance != null) {
+      effectiveStartingBalance = roundMoney(effectiveStartingBalance + priorTradeNet + priorCashflowNet);
+      effectiveStartingBalanceTime = sinceIso;
+    }
+  }
+
+  const delayedTrades = windowTrades.map((trade, index) => ({
+    ...trade,
+    id: `closed-${index + 1}`,
+  }));
 
   const delayedActiveSignals = (account.activeSignals ?? [])
     .filter((sig) => Date.parse(sig.openTime) <= cutoffMs)
     .sort((a, b) => Date.parse(b.openTime) - Date.parse(a.openTime));
 
-  const delayedCashflows = (account.cashflows ?? [])
-    .filter((cf) => Date.parse(cf.time) <= cutoffMs)
-    .sort((a, b) => Date.parse(a.time) - Date.parse(b.time))
-    .map((cf, index) => ({ ...cf, id: `cashflow-${index + 1}` }));
+  const delayedCashflows = windowCashflows.map((cf, index) => ({ ...cf, id: `cashflow-${index + 1}` }));
 
   const delayedSnapshots = (account.equitySnapshots ?? [])
-    .filter((shot) => Date.parse(shot.time) <= cutoffMs)
+    .filter((shot) => {
+      const ms = Date.parse(shot.time);
+      return ms <= cutoffMs && (!hasSince || ms >= parsedSinceMs);
+    })
     .sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
 
   const lastShot = delayedSnapshots[delayedSnapshots.length - 1] ?? null;
 
   let delayedBalance = lastShot?.balance ?? null;
-  if (delayedBalance == null && account.startingBalance != null) {
+  if (delayedBalance == null && effectiveStartingBalance != null) {
     const cfNet = delayedCashflows.reduce((sum, cf) => sum + (cf.type === "withdrawal" ? -cf.amount : cf.amount), 0);
     const tradeNetSum = delayedTrades.reduce((sum, t) => sum + t.profit + t.commission + t.swap, 0);
-    delayedBalance = roundMoney(account.startingBalance + cfNet + tradeNetSum);
+    delayedBalance = roundMoney(effectiveStartingBalance + cfNet + tradeNetSum);
   }
   const delayedEquity = lastShot?.equity ?? null;
 
   const rawAsOfMs = account.asOf ? Date.parse(account.asOf) : cutoffMs;
   const effectiveAsOf = Number.isFinite(rawAsOfMs) && rawAsOfMs < cutoffMs ? account.asOf : cutoffIso;
+  const windowNote = hasSince
+    ? ` Display window starts ${sinceIso.slice(0, 10)} UTC (prior closed history carried into opening balance).`
+    : "";
 
   return {
     schemaVersion: "1",
@@ -606,10 +655,10 @@ export function filterAccountForPublicDelay(account, nowMs, delayMinutes = 60) {
     },
     freshness: {
       kind: "static-snapshot",
-      note: `Server-enforced ${delayMinutes}-minute delayed public feed. Events within the last ${delayMinutes} minutes are withheld.`,
+      note: `Server-enforced ${delayMinutes}-minute delayed public feed. Events within the last ${delayMinutes} minutes are withheld.${windowNote}`,
     },
-    startingBalance: account.startingBalance ?? null,
-    startingBalanceTime: account.startingBalanceTime ?? null,
+    startingBalance: effectiveStartingBalance,
+    startingBalanceTime: effectiveStartingBalanceTime,
     overview: {
       balance: delayedBalance,
       equity: delayedEquity,
@@ -626,8 +675,13 @@ export function filterAccountForPublicDelay(account, nowMs, delayMinutes = 60) {
   };
 }
 
-export function buildPublicAccountSet(storedAccounts, nowMs, delayMinutes = 60) {
-  const accounts = storedAccounts.map((acc) => filterAccountForPublicDelay(acc, nowMs, delayMinutes));
+export function buildPublicAccountSet(storedAccounts, nowMs, delayMinutes = 60, displaySinceByLabel = null) {
+  const sinceMap = displaySinceByLabel && typeof displaySinceByLabel === "object" ? displaySinceByLabel : null;
+  const accounts = storedAccounts.map((acc) => {
+    const label = acc?.account?.label;
+    const displaySince = label && sinceMap && typeof sinceMap[label] === "string" ? sinceMap[label] : null;
+    return filterAccountForPublicDelay(acc, nowMs, delayMinutes, displaySince);
+  });
   return {
     schemaVersion: "1",
     source: "manual-static-export",

@@ -361,3 +361,117 @@ test("telegram formatter escapes HTML and formats closed net P&L cleanly", () =>
   assert.match(msg, /CLOSED · SELL XAUUSD/);
   assert.match(msg, /\+40\.00 USD/);
 });
+
+test("ACCOUNT_DISPLAY_SINCE filters public trades/snapshots and folds prior P&L into opening balance", async () => {
+  const kv = makeMemoryKv();
+  const fakeNow = Date.parse("2026-12-30T05:30:00Z");
+  const worker = createWorkerHandler({ nowFn: () => fakeNow });
+
+  const env = {
+    SIGNALS_KV: kv,
+    PUBLIC_DELAY_MINUTES: "60",
+    ALLOWED_ORIGINS: "https://dollyzoom.top",
+    INGEST_SECRET: "test-ingest-secret-xyz",
+    ACCOUNT_DISPLAY_SINCE: JSON.stringify({ "Demo 60071404": "2026-11-01T00:00:00Z" }),
+  };
+
+  const snapRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/ingest/snapshot", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer test-ingest-secret-xyz",
+      },
+      body: JSON.stringify({
+        schemaVersion: "1",
+        source: "manual-static-export",
+        asOf: "2026-12-30T05:00:00Z",
+        timezone: "UTC",
+        currency: "USD",
+        account: { class: "demo", verified: false, label: "Demo 60071404" },
+        startingBalance: 100000,
+        startingBalanceTime: "2026-05-29T00:00:00Z",
+        overview: {
+          balance: 89555,
+          equity: 89555,
+          balanceAsOf: "2026-12-30T05:00:00Z",
+          equityAsOf: "2026-12-30T05:00:00Z",
+        },
+        equitySnapshots: [
+          { time: "2026-10-20T12:00:00Z", equity: 70000, balance: 70000 },
+          { time: "2026-12-29T12:00:00Z", equity: 90445, balance: 90445 },
+          { time: "2026-12-30T05:00:00Z", equity: 89555, balance: 89555 },
+        ],
+        cashflows: [],
+        closedTrades: [
+          {
+            id: "closed-1",
+            symbol: "XAUUSD",
+            side: "buy",
+            volume: 1.0,
+            openTime: "2026-10-10T08:00:00Z",
+            closeTime: "2026-10-10T09:00:00Z",
+            openPrice: 3500,
+            closePrice: 3400,
+            profit: -31270,
+            commission: -7.81,
+            swap: 0,
+            partialCloses: 1,
+            note: null,
+          },
+          {
+            id: "closed-2",
+            symbol: "XAUUSD",
+            side: "buy",
+            volume: 1.0,
+            openTime: "2026-11-08T10:00:00Z",
+            closeTime: "2026-11-08T11:00:00Z",
+            openPrice: 3500,
+            closePrice: 3600,
+            profit: 21730,
+            commission: -7.19,
+            swap: 0,
+            partialCloses: 1,
+            note: null,
+          },
+          {
+            id: "closed-3",
+            symbol: "XAUUSD",
+            side: "sell",
+            volume: 1.0,
+            openTime: "2026-12-30T04:40:00Z",
+            closeTime: "2026-12-30T04:50:00Z",
+            openPrice: 3600,
+            closePrice: 3610,
+            profit: -890,
+            commission: 0,
+            swap: 0,
+            partialCloses: 1,
+            note: null,
+          },
+        ],
+        activeSignals: [],
+      }),
+    }),
+    env,
+  );
+  assert.equal(snapRes.status, 200);
+
+  const pubRes = await worker.fetch(new Request("https://api.dollyzoom.top/public-feed.json"), env);
+  assert.equal(pubRes.status, 200);
+  const pub = await pubRes.json();
+  const acc = pub.accounts[0];
+
+  // Oct trade (-31,277.81) folded into Nov 1 opening balance -> 68,722.19
+  assert.equal(acc.startingBalance, 68722.19);
+  assert.equal(acc.startingBalanceTime, "2026-11-01T00:00:00Z");
+  // Only Nov 8 trade visible (Oct 10 filtered by window; Dec 30 04:50 still within 60m delay)
+  assert.equal(acc.closedTrades.length, 1);
+  assert.equal(acc.closedTrades[0].closeTime, "2026-11-08T11:00:00Z");
+  // Only Dec 29 snapshot visible (Oct 20 filtered by window; Dec 30 05:00 within 60m delay)
+  assert.equal(acc.equitySnapshots.length, 1);
+  assert.equal(acc.equitySnapshots[0].time, "2026-12-29T12:00:00Z");
+  // Balance reconciles exactly: 68722.19 + (21730 - 7.19) = 90445
+  assert.equal(acc.overview.balance, 90445);
+  assert.match(acc.freshness.note, /Display window starts 2026-11-01 UTC/);
+});

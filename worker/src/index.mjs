@@ -21,6 +21,17 @@ function parseAllowedOrigins(env) {
   );
 }
 
+function parseAccountDisplaySince(env) {
+  const raw = (env.ACCOUNT_DISPLAY_SINCE || "").trim();
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
   const allowed = parseAllowedOrigins(env);
@@ -134,7 +145,8 @@ export function createWorkerHandler(deps = {}) {
           });
         }
         const orderedAccounts = state.order.map((label) => state.accounts[label]).filter(Boolean);
-        const payload = buildPublicAccountSet(orderedAccounts, nowFn(), delayMinutes);
+        const displaySinceMap = parseAccountDisplaySince(env);
+        const payload = buildPublicAccountSet(orderedAccounts, nowFn(), delayMinutes, displaySinceMap);
         return jsonResponse(payload, 200, request, env, {
           "Cache-Control": "public, max-age=30",
         });

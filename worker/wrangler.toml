@@ -20,6 +20,7 @@ enabled = true
 [vars]
 PUBLIC_DELAY_MINUTES = "60"
 ALLOWED_ORIGINS = "https://dollyzoom.top,http://localhost:3000"
+ACCOUNT_DISPLAY_SINCE = '{"Demo 60071404":"2026-11-01T00:00:00Z"}'
 
 # Configure secrets via Wrangler (NEVER commit secrets into this file):
 #   npx wrangler secret put INGEST_SECRET
