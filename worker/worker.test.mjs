@@ -520,3 +520,108 @@ test("ACCOUNT_DISPLAY_ORDER prioritizes configured default account first in publ
     ["Demo 60071404", "Demo 60174450", "Demo 99999999"],
   );
 });
+
+test("telegram preserves 5-decimal FX SL/TP, enforces TELEGRAM_ACCOUNT_FILTER, and supports /api/admin/test-telegram", async () => {
+  const fxMsg = formatTelegramAlert({
+    eventType: "signal_open",
+    accountLabel: "Demo 60071404",
+    accountClass: "demo",
+    currency: "USD",
+    symbol: "EURUSD",
+    side: "buy",
+    openPrice: 1.08452,
+    sl: 1.08125,
+    tp: 1.0915,
+    openTime: "2026-12-30T10:00:00Z",
+  });
+  assert.match(fxMsg, /1\.08125/);
+  assert.match(fxMsg, /1\.0915/);
+
+  const kv = makeMemoryKv();
+  const telegramCalls = [];
+  const worker = createWorkerHandler({
+    nowFn: () => Date.parse("2026-12-30T15:00:00Z"),
+    fetchImpl: async (url, init) => {
+      telegramCalls.push({ url, body: JSON.parse(init.body) });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 42 } }), { status: 200 });
+    },
+  });
+
+  const env = {
+    SIGNALS_KV: kv,
+    PUBLIC_DELAY_MINUTES: "60",
+    ALLOWED_ORIGINS: "https://dollyzoom.top",
+    INGEST_SECRET: "test-ingest-secret-xyz",
+    TELEGRAM_BOT_TOKEN: "12345:FAKE_TEST_BOT_TOKEN",
+    TELEGRAM_CHAT_ID: "-1005899913299",
+    TELEGRAM_ACCOUNT_FILTER: "Demo 60071404",
+  };
+
+  // Unfiltered account (Demo 60174450) should NOT trigger Telegram
+  const skipRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/ingest/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer test-ingest-secret-xyz" },
+      body: JSON.stringify({
+        eventType: "signal_open",
+        accountLabel: "Demo 60174450",
+        accountClass: "demo",
+        currency: "USD",
+        signalId: "sig-skip",
+        symbol: "XAUUSD",
+        side: "buy",
+        openTime: "2026-12-30T14:59:00Z",
+        openPrice: 3600,
+        sl: 3580,
+        tp: 3640,
+      }),
+    }),
+    env,
+  );
+  assert.equal(skipRes.status, 200);
+  assert.equal(telegramCalls.length, 0);
+
+  // Allowed account (Demo 60071404) MUST trigger Telegram
+  const okRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/ingest/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer test-ingest-secret-xyz" },
+      body: JSON.stringify({
+        eventType: "signal_open",
+        accountLabel: "Demo 60071404",
+        accountClass: "demo",
+        currency: "USD",
+        signalId: "sig-send",
+        symbol: "XAUUSD",
+        side: "sell",
+        openTime: "2026-12-30T14:59:30Z",
+        openPrice: 3605,
+        sl: 3625,
+        tp: 3570,
+      }),
+    }),
+    env,
+  );
+  assert.equal(okRes.status, 200);
+  assert.equal(telegramCalls.length, 1);
+
+  // Admin test endpoint requires auth and delivers live verification ping
+  const unauthRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/admin/test-telegram", { method: "POST" }),
+    env,
+  );
+  assert.equal(unauthRes.status, 401);
+
+  const testRes = await worker.fetch(
+    new Request("https://api.dollyzoom.top/api/admin/test-telegram", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-ingest-secret-xyz" },
+    }),
+    env,
+  );
+  assert.equal(testRes.status, 200);
+  const testJson = await testRes.json();
+  assert.equal(testJson.ok, true);
+  assert.equal(testJson.messageId, 42);
+  assert.equal(telegramCalls.length, 2);
+});

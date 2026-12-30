@@ -700,7 +700,11 @@ function escapeHtml(text) {
 
 function formatNum(value) {
   if (value == null || !Number.isFinite(Number(value))) return "None";
-  return Number(value).toFixed(2).replace(/\.00$/, "");
+  const n = Number(value);
+  if (Math.abs(n) >= 100) {
+    return n.toFixed(2).replace(/\.00$/, "");
+  }
+  return n.toFixed(5).replace(/\.?0+$/, "");
 }
 
 function formatSigned(value, currency) {
