@@ -475,3 +475,48 @@ test("ACCOUNT_DISPLAY_SINCE filters public trades/snapshots and folds prior P&L 
   assert.equal(acc.overview.balance, 90445);
   assert.match(acc.freshness.note, /Display window starts 2026-11-01 UTC/);
 });
+
+test("ACCOUNT_DISPLAY_ORDER prioritizes configured default account first in public feed", async () => {
+  const kv = makeMemoryKv();
+  const fakeNow = Date.parse("2026-12-30T06:00:00Z");
+  const worker = createWorkerHandler({ nowFn: () => fakeNow });
+
+  const env = {
+    SIGNALS_KV: kv,
+    PUBLIC_DELAY_MINUTES: "60",
+    ALLOWED_ORIGINS: "https://dollyzoom.top",
+    INGEST_SECRET: "test-ingest-secret-xyz",
+    ACCOUNT_DISPLAY_ORDER: "Demo 60071404,Demo 60174450",
+  };
+
+  for (const label of ["Demo 60174450", "Demo 60071404", "Demo 99999999"]) {
+    const res = await worker.fetch(
+      new Request("https://api.dollyzoom.top/api/ingest/event", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer test-ingest-secret-xyz",
+        },
+        body: JSON.stringify({
+          eventType: "equity_heartbeat",
+          accountLabel: label,
+          accountClass: "demo",
+          currency: "USD",
+          time: "2026-12-30T04:00:00Z",
+          balance: 100000,
+          equity: 100000,
+        }),
+      }),
+      env,
+    );
+    assert.equal(res.status, 200);
+  }
+
+  const pubRes = await worker.fetch(new Request("https://api.dollyzoom.top/public-feed.json"), env);
+  assert.equal(pubRes.status, 200);
+  const pub = await pubRes.json();
+  assert.deepEqual(
+    pub.accounts.map((a) => a.account.label),
+    ["Demo 60071404", "Demo 60174450", "Demo 99999999"],
+  );
+});

@@ -32,6 +32,24 @@ function parseAccountDisplaySince(env) {
   }
 }
 
+function parseAccountDisplayOrder(env) {
+  const raw = (env.ACCOUNT_DISPLAY_ORDER || "").trim();
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function orderAccountLabels(labels, preferredOrder) {
+  if (!preferredOrder.length) return labels;
+  const preferredSet = new Set(preferredOrder);
+  const availableSet = new Set(labels);
+  const head = preferredOrder.filter((label) => availableSet.has(label));
+  const tail = labels.filter((label) => !preferredSet.has(label));
+  return [...head, ...tail];
+}
+
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
   const allowed = parseAllowedOrigins(env);
@@ -144,7 +162,8 @@ export function createWorkerHandler(deps = {}) {
             "Cache-Control": "no-store",
           });
         }
-        const orderedAccounts = state.order.map((label) => state.accounts[label]).filter(Boolean);
+        const sortedLabels = orderAccountLabels(state.order, parseAccountDisplayOrder(env));
+        const orderedAccounts = sortedLabels.map((label) => state.accounts[label]).filter(Boolean);
         const displaySinceMap = parseAccountDisplaySince(env);
         const payload = buildPublicAccountSet(orderedAccounts, nowFn(), delayMinutes, displaySinceMap);
         return jsonResponse(payload, 200, request, env, {
