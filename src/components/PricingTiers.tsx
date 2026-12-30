@@ -52,14 +52,14 @@ const tiers = [
     name: "Managed Copy Trading",
     price: `$${COPY_MANAGEMENT_MONTHLY_USD}`,
     cadence: "/ month",
-    summary: "Automated MT5 mirror execution scaled to your chosen account risk cap.",
+    summary: "Zero-install cloud MT5 mirror execution scaled to your chosen risk cap.",
     featured: false,
     features: [
-      "Automated MT5 trade mirroring synced to strategy execution",
-      "Proportional lot scaling calibrated to your stop-loss limit",
-      "Guided broker specification & onboarding verification",
-      "Monthly drawdown, slippage, and fee-drag summary report",
-      "Direct subscriber updates when strategy parameters adjust",
+      "Zero-install cloud MT5 mirroring — no client EA or VPS needed",
+      "Proportional lot scaling calibrated to your stop-loss & equity cap",
+      "Includes instant access to the zero-delay private Telegram signal group",
+      "Guided broker compatibility check & 1-on-1 cloud onboarding",
+      "Cancel anytime via external billing management",
     ],
   },
 ] as const;
@@ -158,15 +158,27 @@ export function PricingTiers({ surface = "light" }: PricingTiersProps) {
                   </button>
                 )
               ) : EXTERNAL_LINKS.copyTrading.trim() ? (
-                <a
-                  href={EXTERNAL_LINKS.copyTrading}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-ink w-full"
-                >
-                  <span>Start managed copy trading</span>
-                  <span aria-hidden="true">→</span>
-                </a>
+                <div className="space-y-2">
+                  <a
+                    href={EXTERNAL_LINKS.copyTrading}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-ink w-full"
+                  >
+                    <span>Start managed copy trading</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  {EXTERNAL_LINKS.telegramDesk.trim() ? (
+                    <a
+                      href={EXTERNAL_LINKS.telegramDesk}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-center font-mono text-[11px] text-muted transition-colors hover:text-accent hover:underline"
+                    >
+                      Questions first? Message @dollyzoom_desk →
+                    </a>
+                  ) : null}
+                </div>
               ) : (
                 <button
                   type="button"

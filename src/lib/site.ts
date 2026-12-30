@@ -25,10 +25,12 @@ export const COPY_MANAGEMENT_MONTHLY_USD = 99;
 export const EXTERNAL_LINKS = {
   /** Public X (Twitter) profile for daily execution recaps */
   xProfile: "https://x.com/cc32014",
-  /** External checkout or member channel URL for real-time MT5 signal alerts */
+  /** External checkout URL for real-time MT5 signal alerts ($19/mo) */
   signalSubscription: "https://whop.com/dollyzoom/real-time-mt5-signals/",
-  /** External onboarding or signal-copy URL for managed MT5 copy trading */
-  copyTrading: "https://t.me/dollyzoom_desk",
+  /** External checkout URL for cloud-mirrored managed MT5 copy trading ($99/mo) */
+  copyTrading: "https://whop.com/dollyzoom/managed-copy-trading/",
+  /** Direct Telegram onboarding & pre-enrollment consultation desk */
+  telegramDesk: "https://t.me/dollyzoom_desk",
   /** Optional public community channel (Telegram / Discord) for delayed recap updates */
   community: "",
 } as const;
